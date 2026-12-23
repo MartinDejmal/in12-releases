@@ -4,7 +4,7 @@
 
 **SV1.2 → zkušební 2.0.2 s možností návratu → standardní 2.0.2.** Oba nové obrazy ukazují stejnou verzi. Liší se zavaděčem a otiskem. Meziverze 2.0.1 není potřeba.
 
-Pouze pro NixieIN12 HV1.0, SV1.2, ESP8266 se 4 MiB flash, DIO 40 MHz a odpovídajícím rozložením 4M1M. Web SV1.2 sám kapacitu flash nedokládá. Při nejisté variantě skončete u zálohy. Postup pro 2.0.2 prošel simulací, na skutečné desce tato verze zatím ověřena nebyla. Změna zavaděče při prvním přenosu může při výpadku napájení vyžadovat fyzickou obnovu. Pokud to nelze přijmout, nezapisujte.
+Pouze pro NixieIN12 HV1.0, SV1.2, ESP8266 se 4 MiB flash, DIO 40 MHz a odpovídajícím rozložením 4M1M. Web SV1.2 sám kapacitu flash nedokládá. Při nejisté variantě skončete u zálohy. Přechod ze SV1.2 přes zkušební obraz 2.0.2 prošel simulací. Na jedné skutečné desce byl ověřen přechod ze standardní 2.0.1 na standardní 2.0.2. Změna zavaděče při prvním přenosu může při výpadku napájení vyžadovat fyzickou obnovu. Pokud to nelze přijmout, nezapisujte.
 
 | Výchozí stav | Správný postup |
 |---|---|

@@ -2,7 +2,7 @@
 
 [Předběžné vydání 2.0.2](https://github.com/MartinDejmal/in12-releases/releases/tag/v2.0.2) · [Český manuál](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.2/IN12-Manual-CS-2.0.2.pdf)
 
-Pro čtyřmístné hodiny IN-12 HV1.0 s ESP8266, 4 MiB flash, základním profilem 4M1M a místní aktualizací řady 2.0. Navazuje na původní hodiny RetroModding. Toto vydání prošlo simulací, na fyzických hodinách zatím ověřeno nebylo.
+Pro čtyřmístné hodiny IN-12 HV1.0 s ESP8266, 4 MiB flash, základním profilem 4M1M a místní aktualizací řady 2.0. Navazuje na původní hodiny RetroModding. Na jednom kusu HV1.0 byl 23. 12. 2026 přes veřejný průvodce pro Windows ověřen přechod ze standardní 2.0.1 na 2.0.2. Po aktualizaci i po dalším restartu odpovídal otisk běžícího obrazu vydanému BIN. Obě úložiště se načetla z flash a čas se synchronizoval přes NTP. Po restartu se znovu exportované heslo i klíč shodovaly s první zálohou. Přihlášení záchranným klíčem přes domácí síť prošlo před restartem i po něm. Připojení k záchrannému AP se samostatně netestovalo. První přechod ze SV1.2 na tuto verzi je zatím ověřen simulací.
 
 **Původní SV1.0 a SV1.2 vyžadují zvláštní přechod. Tento BIN na ně nenahrávejte.** Balíček nepoužívejte ani pro jiné desky, varianty s LittleFS nebo s volitelnými periferiemi.
 
