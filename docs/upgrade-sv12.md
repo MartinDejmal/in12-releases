@@ -1,21 +1,21 @@
-# Ze SV1.2 na 2.0.2 ve dvou krocích
+# Ze SV1.2 na 2.0.3 ve dvou krocích
 
-[Úvod](../README.md) · [Stažení 2.0.2](https://github.com/MartinDejmal/in12-releases/releases/tag/v2.0.2) · [Zdrojové soubory 2.0.2](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.2/IN12-Source-2.0.2.zip)
+[Úvod](../README.md) · [Stažení 2.0.3](https://github.com/MartinDejmal/in12-releases/releases/tag/v2.0.3) · [Zdrojové soubory 2.0.3](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.3/IN12-Source-2.0.3.zip)
 
-**SV1.2 → zkušební 2.0.2 s možností návratu → standardní 2.0.2.** Oba nové obrazy ukazují stejnou verzi. Liší se zavaděčem a otiskem. Meziverze 2.0.1 není potřeba.
+**SV1.2 → zkušební 2.0.3 s možností návratu → standardní 2.0.3.** Oba nové obrazy ukazují stejnou verzi. Liší se zavaděčem a otiskem. Meziverze 2.0.1 není potřeba.
 
-Pouze pro NixieIN12 HV1.0, SV1.2, ESP8266 se 4 MiB flash, DIO 40 MHz a odpovídajícím rozložením 4M1M. Web SV1.2 sám kapacitu flash nedokládá. Při nejisté variantě skončete u zálohy. Přechod ze SV1.2 přes zkušební obraz 2.0.2 prošel simulací. Na jedné skutečné desce byl ověřen přechod ze standardní 2.0.1 na standardní 2.0.2. Změna zavaděče při prvním přenosu může při výpadku napájení vyžadovat fyzickou obnovu. Pokud to nelze přijmout, nezapisujte.
+Pouze pro NixieIN12 HV1.0, SV1.2, ESP8266 se 4 MiB flash, DIO 40 MHz a odpovídajícím rozložením 4M1M. Web SV1.2 sám kapacitu flash nedokládá. Při nejisté variantě skončete u zálohy. Přechod ze SV1.2 přes zkušební obraz 2.0.3 prošel simulací. Na jedné skutečné desce byl dříve ověřen přechod ze standardní 2.0.1 na standardní 2.0.2. Verze 2.0.3 zatím fyzicky ověřena nebyla. Změna zavaděče při prvním přenosu může při výpadku napájení vyžadovat fyzickou obnovu. Pokud to nelze přijmout, nezapisujte.
 
 | Výchozí stav | Správný postup |
 |---|---|
 | Původní SV1.2 | První přenos výhradně přes `tools/transition.py` podle tohoto návodu. |
-| Nepotvrzená zkušební 2.0.2 | Dokončete Wi-Fi a vyčkejte na potvrzení. Nic dalšího neposílejte. |
-| Potvrzená zkušební 2.0.2 | Po kontrole a záloze pokračujte bodem 6. |
+| Nepotvrzená zkušební 2.0.3 | Dokončete Wi-Fi a vyčkejte na potvrzení. Nic dalšího neposílejte. |
+| Potvrzená zkušební 2.0.3 | Po kontrole a záloze pokračujte bodem 6. |
 | Standardní 2.0.x | Přeskočte přechodový balík. Použijte [běžnou aktualizaci](../README.md#aktualizace). |
 
 ## 1. Připravte počítač a soubory
 
-Použijte Windows 10/11, PowerShell 7, Python 3 s příkazem `py` a PlatformIO Core ve výchozí složce uživatele. Rozbalte **IN12-Source-2.0.2.zip** do nové složky. Otevřete v ní PowerShell vedle `platformio.ini`. Příkazy níže spouštějte ve stejném okně. Po každé chybě zastavte postup.
+Použijte Windows 10/11, PowerShell 7, Python 3 s příkazem `py` a PlatformIO Core ve výchozí složce uživatele. Rozbalte **IN12-Source-2.0.3.zip** do nové složky. Otevřete v ní PowerShell vedle `platformio.ini`. Příkazy níže spouštějte ve stejném okně. Po každé chybě zastavte postup.
 
 - Připravte originální archiv SV1.2 s jediným BIN o velikosti 495 920 B. SHA-256 rozbaleného BIN musí být `0fd3e2eb24ff50f9ab94d9d61802823ef9aff06920af9273992b4db982358415`. Původní firmware se do balíku vkládá jako záloha. Veřejný archiv jej neobsahuje. Bez něj lze provést jen čtecí část.
 - Připravte telefon u hodin, přístup do domácí Wi-Fi 2,4 GHz a stabilní napájení. Počítač i hodiny musí být ve stejné důvěryhodné podsíti bez izolace klientů. V routeru rezervujte současnou adresu hodin pro jejich MAC. Během pokusu neměňte síť počítače.
@@ -78,13 +78,13 @@ py -B -X utf8 tools/import_sv12.py $backup --output build/import-2.json --confir
 3. V **Import nastavení** otevřete `build/import-2.json`, zkontrolujte náhled, vyberte **Použít do formuláře** a potom **Uložit nastavení**. Zkontrolujte adresu NTP serveru. Pro ČR nastavte posun 60 minut a evropské pravidlo letního času.
 4. Budíky, oznámení a barvy zkontrolujte ručně podle původní zálohy a části `extras`. Uložte je zvlášť. Dev mode se nepřenáší. Ověřte obě úložiště ve flash, čas i jas. Přes správu restartujte hodiny a ověřte zachování nastavení.
 
-## 6. Přechod na standardní 2.0.2
+## 6. Přechod na standardní 2.0.3
 
 **Tímto krokem končí automatický návrat na SV1.2.** Pokud zatím potřebujete zkušební zavaděč, zde se zastavte. Potvrzená zkušební aplikace se sama po běžném restartu nevrátí na původní firmware.
 
-Rozbalte samostatný [balíček pro Windows](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.2/IN12-Update-Windows-2.0.2.zip). Spusťte `IN12-Update.exe`, zadejte IP, ověřte otisk, potvrďte `ANO`, zadejte párovací kód a po ověření zálohy potvrďte `NAHRAT`. Alternativou je místní webová aktualizace běžným BIN podle [manuálu](manual-cs.html). Zvolte jen jednu metodu.
+Rozbalte samostatný [balíček pro Windows](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.3/IN12-Update-Windows-2.0.3.zip). Spusťte `IN12-Update.exe`, zadejte IP, ověřte otisk, potvrďte `ANO`, zadejte párovací kód a po ověření zálohy potvrďte `NAHRAT`. Alternativou je místní webová aktualizace běžným BIN podle [manuálu](manual-cs.html). Zvolte jen jednu metodu.
 
-Po restartu musí `/debug` hlásit verzi 2.0.2 a `imageSha256` rovný `c6f8189fa4cb5d2696d35664d92405148c157fc1771729606eddbc27a1fcaa2a`. Znovu se spárujte, stáhněte záchranný soubor a ověřte shodu obou údajů. Zkontrolujte čas, NTP, budíky a jas.
+Po restartu musí `/debug` hlásit verzi 2.0.3 a `imageSha256` rovný `382104874800f7a2d9035fa532d6b321c21f0792f2533a5838516666bced6410`. Znovu se spárujte, stáhněte záchranný soubor a ověřte shodu obou údajů. Zkontrolujte čas, NTP, budíky a jas.
 
 ## Pokud přechod nedoběhne
 

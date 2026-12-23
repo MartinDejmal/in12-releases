@@ -1,8 +1,8 @@
-<!doctype html><html lang="cs"><meta charset="utf-8"><title>IN-12 • Uživatelský manuál 2.0.2</title>
+<!doctype html><html lang="cs"><meta charset="utf-8"><title>IN-12 • Uživatelský manuál 2.0.3</title>
 <style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#242929;font:12.5pt/1.54 'Segoe UI',sans-serif}section{width:210mm;height:296mm;padding:17mm 19mm;position:relative;break-after:page}section:last-child{break-after:auto}header,footer{display:flex;justify-content:space-between;font:bold 10pt 'Segoe UI';letter-spacing:1.6px;color:#954216}header{border-top:4px solid #cb5720;padding-top:12px}footer{position:absolute;bottom:14mm;left:19mm;right:19mm;border-top:1px solid #cbc6bd;padding-top:10px}h1{font-size:29pt;line-height:1.13;letter-spacing:-1px;margin:23px 0 16px}h2{font-size:15pt;margin:19px 0 4px;color:#923e15}p,ol{margin:6px 0 10px}ol{padding-left:23px}li{margin:7px 0;padding-left:4px}li::marker{font-weight:bold;color:#a3471a}aside{background:#fff1df;border-left:4px solid #cb5720;padding:12px 16px;margin:16px 0}code{font:10.5pt Consolas,monospace}img{width:100%;display:block;border-radius:10px}a{color:#803514}
 </style>
-<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>UŽIVATELSKÝ MANUÁL &nbsp; 2.0.2</span></header>
+<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>UŽIVATELSKÝ MANUÁL &nbsp; 2.0.3</span></header>
 <h1>Digitronové hodiny IN-12</h1>
 <img src="five-201.png" alt="Webový ciferník ukazuje 15:25">
 <h2>Otevření správy hodin</h2>
@@ -14,7 +14,7 @@
 <p>V části <b>Čas a synchronizace</b> zapněte NTP. Zadejte název serveru, například <code>cz.pool.ntp.org</code>, nebo jeho IP adresu bez předpony http://. Nastavte posun <b>60 minut</b>, letní čas <b>Evropské pravidlo</b> a zvolte <b>Uložit nastavení</b>. Posun 60 minut platí i v létě, další hodinu přidá pravidlo.</p>
 <p>V části <b>Údržba</b> zvolte <b>Synchronizovat čas nyní</b>. Ruční nastavení času vypne NTP. Pro návrat k automatice jej znovu zapněte a uložte.</p>
 <footer><span>PRVNÍ PŘIPOJENÍ</span><span>01 / 04</span></footer></section>
-<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>NASTAVENÍ &nbsp; 2.0.2</span></header>
+<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>NASTAVENÍ &nbsp; 2.0.3</span></header>
 <h1>Displej, budíky a Wi-Fi</h1>
 <h2>Jas a ochrana digitronů</h2>
 <p>Pro stálý jas vypněte automatiku a nastavte hodnotu 0 až 10. Automatický jas se řídí fotoodporem. Vyberte přechod číslic a v části <b>Prevence otravy katod</b> nastavte čas a interval procvičení číslic. Změny uložte přes <b>Uložit nastavení</b>.</p>
@@ -28,26 +28,26 @@
 <li>Zůstaňte v této síti i bez internetu. Otevřete přímo <b>http://192.168.4.1/settings.html</b>. Vyžádejte si nový čtyřmístný párovací kód a spárujte se.</li>
 <li>Vyberte domácí Wi-Fi, zadejte heslo a zaškrtněte <b>Zapamatovat síť</b>. Po úspěšném připojení si poznamenejte IP a zvolte <b>Ukončit přístupový bod</b>. Vraťte telefon na domácí síť a otevřete novou adresu.</li></ol>
 <footer><span>KAŽDODENNÍ PROVOZ</span><span>02 / 04</span></footer></section>
-<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>IN12-UPDATE &nbsp; 2.0.2</span></header>
+<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>IN12-UPDATE &nbsp; 2.0.3</span></header>
 <h1>Aktualizace z Windows</h1>
 <p>Pro HV1.0 se 4 MiB flash, běžící řadu 2.0 s místní OTA nebo potvrzenou zkušební I.2e. Pro SV1.0 a SV1.2 je nutný samostatný přechod. Tento balík na ně nenahrávejte.</p>
-<aside><b>Předběžná verze</b> prošla simulací, test na hodinách zatím neproběhl. Stáhněte <b>IN12-Update-Windows-2.0.2.zip</b> z <a href="https://github.com/MartinDejmal/in12-releases/releases/tag/v2.0.2">GitHubu</a>. Obsahuje BIN i aplikaci. Používejte pouze na základní desce HV1.0 s místní OTA.</aside>
+<aside><b>Verze 2.0.3</b> prošla simulací, test na hodinách zatím neproběhl. Stáhněte <b>IN12-Update-Windows-2.0.3.zip</b> z <a href="https://github.com/MartinDejmal/in12-releases/releases/tag/v2.0.3">GitHubu</a>. Obsahuje BIN i aplikaci. Používejte pouze na základní desce HV1.0 s místní OTA.</aside>
 <ol><li>Na Windows 10 nebo 11 s .NET Framework 4.8 rozbalte ZIP. Připojte počítač do stejné podsítě jako hodiny. Zajistěte stálé napájení. Zavřete ostatní okna správy.</li>
 <li>Spusťte <b>IN12-Update.exe</b>, zadejte IP adresu a stiskněte Enter. Zkontrolujte zjištěný profil a verzi. Program ověří přiložený BIN podle SHA-256.</li>
-<li>Porovnejte celý otisk SHA-256 s údajem od autora sestavení. Při shodě napište <b>ANO</b> a stiskněte Enter. Zadejte čtyřmístný kód z hodin do 60 sekund.</li>
+<li>Porovnejte SHA-256 s položkou BIN v souboru SHA256SUMS.txt u vydání. Při shodě napište <b>ANO</b> a stiskněte Enter. Zadejte čtyřmístný kód z hodin do 60 sekund.</li>
 <li>Program uloží nastavení a budíky do <code>%LOCALAPPDATA%\IN12\Zalohy</code> a zkontroluje zápis. JSON slouží pro ruční obnovu hodnot. Neobsahuje heslo Wi-Fi ani celou flash.</li>
 <li>Pro zápis napište <b>NAHRAT</b> a potvrďte Enterem. Jiná odpověď postup ukončí. Displej může zhasnout. <b>Neodpojujte napájení.</b> Aplikace po přenosu až tři minuty čeká na nový start, shodu SHA-256 a zdravý stav hodin.</li></ol>
 <h2>Co zkontrolovat po restartu</h2>
 <p>Stáhněte rescue.json podle strany 4, ověřte čas, jas a budíky. Pokud program start nepotvrdí, neopakujte zápis. Zkontrolujte IP v routeru, síť IN12-xxxxxx a na adrese hodin cestu <code>/debug</code> s údaji <code>build</code> a <code>imageSha256</code>.</p>
 <p>Standardní sestavení nemá automatický návrat na SV1.2. Při funkční správě lze v <b>Nastavení → Firmware</b> zvolit návrat a nahrát ověřený originální BIN SV1.2. Při nefunkčním startu může být nutná servisní obnova.</p>
 <footer><span>LOKÁLNÍ AKTUALIZACE</span><span>03 / 04</span></footer></section>
-<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>OBNOVA &nbsp; 2.0.2</span></header>
+<section><header><span>IN-12 &nbsp; / &nbsp; HV1.0</span><span>OBNOVA &nbsp; 2.0.3</span></header>
 <h1>Záloha pro případ poruchy</h1>
-<p>Od verze 2.0.2 si hodiny při prvním spuštění vytvoří vlastní heslo záchranné Wi-Fi a klíč k obnově. Starší soubor z verze 2.0.1 tyto údaje neobsahuje. Běžné restartování a aktualizace zachovávající sektor klíčů údaje nemění.</p>
+<p>Od verze 2.0.2 si hodiny při prvním spuštění vytvoří vlastní heslo záchranné Wi-Fi a klíč k obnově. Starší soubor z verze 2.0.1 tyto údaje neobsahuje. Při aktualizaci z 2.0.2 si původní zálohu ponechte a po restartu porovnejte obě hodnoty s novým exportem. Měly by se shodovat.</p>
 <aside><b>Hned po instalaci</b> otevřete Nastavení a spárujte se podle strany 1. Do dvou minut stiskněte <b>Stáhnout rescue.json</b>. Při každém novém spárování můžete soubor stáhnout jednou. Přenos HTTP není šifrovaný. Použijte důvěryhodnou místní síť.</aside>
 <p>Ověřte, že soubor obsahuje položky <code>apPassword</code> (20 znaků) a <code>rescueKey</code> (32 znaků). Uložte ho v bezpečném úložišti spolu s označením hodin. Nesdílejte jej v diskusích ani na GitHubu. Záloha nastavení z aktualizační aplikace tyto klíče neobsahuje.</p>
 <h2>Když displej nesvítí</h2>
-<p>Pokud je dostupná domácí síť, otevřete adresu hodin s cestou <b>/rescue</b>. Je-li vidět síť <b>IN12-Rescue-xxxxxx</b>, připojte se k ní heslem <code>apPassword</code> a otevřete <b>http://192.168.4.1/rescue</b>. K přihlášení použijte <code>rescueKey</code>. Řiďte se stavem uvedeným na stránce.</p>
+<p>Pokud je dostupná domácí síť, otevřete adresu hodin s cestou <b>/rescue</b>. Je-li vidět síť <b>IN12-Rescue-xxxxxx</b>, připojte se k ní heslem <code>apPassword</code> a otevřete <b>http://192.168.4.1/rescue</b>. K přihlášení použijte <code>rescueKey</code>. Pro návrat bez zápisu firmwaru zvolte <b>Zkusit běžný start</b>. Po restartu se připojte zpět k domácí síti.</p>
 <p>Pokud stažení selhává i po novém spárování, může být vyhrazený sektor obsazený nebo poškozený. Hodiny cizí data nemažou. Bez zálohy a funkčního párování nemusí být bezdrátová obnova možná. Totéž platí při poruše před prvním stažením souboru.</p>
 <h2>Aktualizace bez Windows</h2>
 <p>Stáhněte samostatný BIN. Zaznamenejte si nastavení a budíky. Ve spárované správě otevřete <b>Firmware</b>, zvolte lokální firmware 2.0, vyberte BIN a porovnejte celý SHA-256 s vydáním. Potvrďte zálohu a napájení. Stiskněte <b>Nahrát firmware</b>, vyčkejte na ověření startu a stáhněte novou zálohu klíčů.</p>

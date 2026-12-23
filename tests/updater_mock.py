@@ -19,12 +19,12 @@ class Clock(http.server.BaseHTTPRequestHandler):
             if scenario == "lost": return
         boot = "bbbbbbbb" if count else "aaaaaaaa"
         replies = {
-            "/debug": dict(bootId=boot,build="2.0.1",flashBytes=4194304,ota="local",
+            "/debug": dict(bootId=boot,build="2.0.3" if count else "2.0.2",flashBytes=4194304,ota="local",
                            imageSha256=sha if count and scenario!="wrong" else "0"*64),
             "/api/pair/open":dict(ok=True), "/api/pair":dict(token="session"),
             "/api/settings":dict(ntpServer="test"), "/api/alerts":dict(mode1=1),
             "/api/firmware":dict(ready=True,ok=True,state="idle",bootId=boot,
-                                 flashBytes=4194304,freeBytes=1 if scenario=="small" else 507904),
+                                 flashBytes=4194304,freeBytes=1 if scenario=="small" else 503808),
             "/api/rescue":dict(bootId=boot,healthy=True,rescue=False),"/api/logout":dict(ok=True)
         }
         self.send_response(200)
@@ -49,6 +49,7 @@ with tempfile.TemporaryDirectory() as folder, http.server.HTTPServer(("127.0.0.1
                                 capture_output=True,timeout=20)
         assert count == int(scenario not in ("small","cancel")),result.stdout
         assert result.returncode == int(scenario in ("wrong","small")),result.stdout
+        if scenario in ("pass","lost"): assert b"Verze 2.0.3" in result.stdout, result.stdout
         print(scenario,"OK")
     assert len(list(path.rglob("*.json")))==5
     (path/"IN12-HV1.0-2.0.3.bin").write_bytes(image[:-1]+bytes([image[-1]^1]))
