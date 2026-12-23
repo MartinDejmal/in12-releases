@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IN-12 · O projektu</title>
+<style>
+:root{color-scheme:dark;--ink:#e7e5df;--muted:#a7a5a0;--orange:#f0ad72;--line:#383737;--surface:#222426;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#151719;color:var(--ink)}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#272a2b 0,#151719 65%)}
+main{width:min(940px,calc(100% - 32px));margin:auto;padding:48px 0 32px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+nav a{color:var(--muted);font-size:13px;padding:7px 12px;text-decoration:none;border-radius:6px}
+nav a[aria-current="page"]{color:var(--orange);background:#3a2a20}nav a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.eyebrow{color:var(--orange);font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.15em;margin:0 0 8px}
+h1{margin:0;font-size:clamp(24px,5vw,40px);font-weight:500;letter-spacing:-.05em}
+h2{font-size:20px;font-weight:550;margin:0 0 9px;letter-spacing:-.03em}
+p{line-height:1.55}.muted{color:var(--muted);font-size:14px}
+a{color:var(--orange)}.connection{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.indicator{width:7px;height:7px;border-radius:50%;background:#88837a;box-shadow:0 0 0 3px #ffffff08}
+.connection[data-state="ok"] .indicator{background:#85d0a6;box-shadow:0 0 8px #85d0a666}.connection[data-state="demo"] .indicator{background:#e8aa73}.connection[data-state="error"] .indicator{background:#e48975}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px}.connection{margin:0 0 6px}
+@media(max-width:560px){main{padding-top:28px}header{align-items:flex-start;flex-direction:column;gap:5px;margin-bottom:20px}}
+.edition{padding:28px;display:grid;grid-template-columns: minmax(100px,160px) 1fr;gap:24px;align-items:center;border:1px solid #494a46;border-radius:12px;background:linear-gradient(145deg,#2c2e2e,#1c1e1e);box-shadow:0 12px 25px #0003}
+.emblem{border:3px double #6f6f65;box-shadow:inset 0 0 16px #000c;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(ellipse,#30301f,#0e1212 72%);color:#ffc17e;text-shadow:0 0 18px #ee6900;font:500 clamp(20px,7vw,34px)/1 ui-monospace,Consolas,monospace;letter-spacing:-.1em}
+.edition p{margin:0}.section{padding:26px 0;border-bottom:1px solid var(--line)}
+.tech{margin:16px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tech div{padding:12px;border-left:1px solid var(--line)}.tech dt{font-size:12px;color:var(--muted)}.tech dd{margin:5px 0 0;font-size:14px}
+@media(max-width:440px){.edition{grid-template-columns:1fr;padding:20px}.emblem{width:110px}.tech{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Hlavní navigace">
+    <a href="index.html">Hodiny</a>
+    <a href="settings.html">Nastavení</a>
+    <a href="about.html" aria-current="page">O projektu</a>
+</nav>
+<header><div><p class="eyebrow">HARDWARE / IN-12</p><h1>O projektu</h1></div>
+<p class="connection" id="connection"><span class="indicator" aria-hidden="true"></span><span id="connection-text">Firmware 2.0.2</span></p></header>
+<section class="edition">
+    <div class="emblem" aria-hidden="true">ИН-12</div>
+    <div><h2>Digitronové hodiny 2.0.2</h2><p>Založeno na firmwaru od RetroModding a rekonstruováno pro původní elektroniku hodin IN-12.</p>
+    <p class="muted">Vlastní vývoj přináší lokální webové rozhraní, čitelnou diagnostiku a práci s časem bez závislosti na cloudové službě.</p></div>
+</section>
+<section class="section">
+    <h2>Elektronika</h2>
+    <dl class="tech">
+        <div><dt>Displej</dt><dd>4 × IN-12, 2 × doutnavka</dd></div>
+        <div><dt>Řídicí deska</dt><dd>HV1.0 / ESP8266</dd></div>
+        <div><dt>Hodiny reálného času</dt><dd>DS3231M</dd></div>
+        <div><dt>Komunikace</dt><dd>Lokální Wi-Fi, NTP</dd></div>
+    </dl>
+</section>
+<section class="section">
+    <h2>Aktualizace firmwaru</h2>
+    <p class="muted">V <a href="settings.html#firmware-config">nastavení</a> můžete nahrát místní soubor nebo dočasně povolit ArduinoOTA. Centrální aktualizace přes ota.myslenka.net zatím nejsou aktivní.</p>
+</section>
+<section class="section">
+    <h2>Grafické zobrazení</h2>
+    <p class="muted">Webový ciferník vykresluje stav digitronů z hodin, včetně dvojtečky, prolínání a servisu katod. V místní ukázce se zobrazuje simulace.</p>
+</section>
+</main>
+<script>
+"use strict";
+const demo = location.protocol === "file:" || new URLSearchParams(location.search).has("demo");
+if (demo) {
+    document.getElementById("connection").dataset.state = "demo";
+    document.getElementById("connection-text").textContent = "Ukázka · Firmware 2.0.2";
+    if(location.protocol !== "file:") for(const link of document.querySelectorAll("nav a")) link.href += "?demo";
+}
+</script>
+</body>
+</html>

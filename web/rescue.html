@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IN-12 · Záchranný režim</title>
+<style>
+:root{color-scheme:dark;--ink:#e7e5df;--muted:#a9aaa4;--orange:#f0ad72;--line:#393b3b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#151719;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#2d2925,#151719 65%)}
+main{width:min(760px,calc(100% - 32px));margin:auto;padding:35px 0 42px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 22px}
+header p{margin:0}.eyebrow{font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.13em;color:var(--orange)}
+h1{font-size:clamp(28px,6vw,43px);font-weight:500;letter-spacing:-.05em;margin:4px 0 0}
+h2{font-size:20px;letter-spacing:-.025em;font-weight:550;margin:0 0 10px}
+h3{margin:0 0 6px;font-size:15px;font-weight:550}
+p{line-height:1.55}.muted{color:var(--muted);font-size:14px}.compact{margin:0}
+a{color:var(--orange)}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.box{padding:21px;border:1px solid #494a46;border-radius:12px;background:linear-gradient(145deg,#292b2b,#1b1d1d);box-shadow:0 12px 25px #0003;margin:0 0 16px}
+.status-head{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:16px}
+.mode-title{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;letter-spacing:-.025em}
+.dot{width:9px;height:9px;border-radius:50%;background:#aaa49a;box-shadow:0 0 0 4px #ffffff09}
+.mode-title[data-state="rescue"] .dot{background:#f0ad72;box-shadow:0 0 10px #f0ad7270}.mode-title[data-state="normal"] .dot{background:#9cd0a9;box-shadow:0 0 10px #9cd0a960}
+.mode-title[data-state="error"] .dot{background:#e48975}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.stats div{border-top:1px solid var(--line);padding:11px 0 2px;min-width:0}
+.stats dt{color:var(--muted);font-size:12px}.stats dd{font-size:14px;overflow-wrap:anywhere;margin:5px 0;font-weight:500}
+.notice{border-left:2px solid #676b66;background:#1f2121;padding:12px;color:var(--muted);font-size:13px;margin:0 0 16px;overflow-wrap:anywhere;position:sticky;top:6px;z-index:2}
+.notice[data-state="ok"]{border-color:#85d0a6;color:#b1e2c6}.notice[data-state="error"]{border-color:#e48975;color:#ffb6a7}.notice[data-state="busy"]{border-color:var(--orange);color:var(--orange)}
+form{margin:0}.form-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:560;min-width:0;flex:1}
+input:not([type="checkbox"]){width:100%;min-width:0;background:#171919;border:1px solid #474a48;color:var(--ink);border-radius:5px;padding:10px 11px;font:inherit;font-size:14px}
+input[type="file"]{font-size:12px}input[type="password"]{font-family:ui-monospace,Consolas,monospace}
+input[type="checkbox"]{accent-color:#e8aa73;width:17px;height:17px;margin:3px 0;flex-shrink:0}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;min-height:34px;line-height:1.45}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 0}
+button{border:1px solid #535552;border-radius:5px;background:#282c2c;color:var(--ink);padding:10px 15px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+button.primary{color:#21150c;background:#f0ad72;border-color:#ffc18c}button.danger{color:#f5baa8;border-color:#a3695f;background:#382321}
+button:disabled{opacity:.5;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.13)}
+.firmware-details{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,3fr);gap:10px;font-size:13px;margin:17px 0}
+.firmware-details dt{color:var(--muted)}.firmware-details dd{margin:0;overflow-wrap:anywhere;font:13px ui-monospace,Consolas,monospace}
+#firmware-sha{font-size:12px}
+.confirm{margin:12px 0;padding:13px;background:#181a1a;border-radius:6px;border:1px solid var(--line)}.confirm .check:last-child{min-height:0}
+.help{border-top:1px solid var(--line);padding:17px 0;color:var(--muted);font-size:13px}.help p{margin:0 0 8px}
+@media(max-width:480px){main{padding-top:24px}header{align-items:flex-start;flex-direction:column}.box{padding:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form-row{align-items:stretch;flex-direction:column}.status-head{align-items:flex-start;gap:10px}.mode-title{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="eyebrow">IN-12 / OBNOVA</p><h1>Záchranný režim</h1></div>
+  <a id="settings-link" href="/settings.html" hidden>← Běžná nastavení</a>
+</header>
+<section class="box" aria-label="Stav hodin">
+  <div class="status-head">
+    <div><div class="mode-title" id="mode"><span class="dot" aria-hidden="true"></span><span id="mode-text">Zjišťuji stav</span></div><p id="reason" class="muted compact">Čeká na odpověď hodin.</p></div>
+    <button id="refresh" type="button">Načíst stav</button>
+  </div>
+  <dl class="stats">
+    <div><dt>Neúspěšné starty</dt><dd id="failures">—</dd></div>
+    <div><dt>Doba běhu</dt><dd id="uptime">—</dd></div>
+    <div><dt>Paměť hlídače ESP</dt><dd id="rtc">—</dd></div>
+    <div><dt>Velikost flash</dt><dd id="flash">—</dd></div>
+    <div><dt>Volné místo pro zápis</dt><dd id="free">—</dd></div>
+    <div><dt>Aktualizace</dt><dd id="ready">—</dd></div>
+  </dl>
+</section>
+<p id="status" class="notice" role="status">Záchranná správa vyžaduje obnovovací klíč.</p>
+<p id="legacy-return" hidden><a href="/">Otevřít původní web SV1.2</a></p>
+<section class="box" id="login" aria-label="Přihlášení">
+  <h2>Přihlášení k obnově</h2>
+  <p class="muted">Použijte individuální obnovovací klíč z bezpečně uloženého místního souboru rescue.json. Klíč má 32 malých hexadecimálních znaků.</p>
+  <form id="login-form" class="form-row" method="post" action="/api/rescue/login" autocomplete="off">
+    <label class="field">Obnovovací klíč<input id="key" name="key" type="password" maxlength="32" pattern="[0-9a-f]{32}" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <button type="submit" id="login-button" class="primary">Přihlásit se</button>
+  </form>
+</section>
+<div id="admin" hidden>
+  <section class="box" id="normal-actions" hidden>
+    <h2>Vstoupit do záchranného režimu</h2>
+    <p class="muted">Hodiny se restartují do omezeného režimu obnovy. Pro běžný provoz se můžete pokusit znovu nastartovat z této stránky.</p>
+    <button id="enter" type="button" class="danger">Restartovat do záchrany</button>
+  </section>
+  <div id="rescue-actions" hidden>
+    <section class="box">
+      <h2>Zkusit běžný start</h2>
+      <p class="muted">Hodiny se restartují a ukončí záchranný přístupový bod. Pokud jste připojeni přes IN12-Rescue, připojte se potom ke své běžné Wi-Fi a otevřete hodiny znovu.</p>
+      <button id="retry" type="button" class="primary">Zkusit běžný start</button>
+    </section>
+    <section class="box">
+      <h2>Návrat k ověřené SV1.2</h2>
+      <p class="muted">V tomto režimu je možné nahrát jediný přesně určený původní obraz. Vyberte 495 920bajtový soubor .bin z archivu SV1.2.</p>
+      <form id="firmware-form" method="post" action="/api/firmware" enctype="multipart/form-data">
+        <label class="field">Původní obraz SV1.2<input type="file" id="firmware-file" name="firmware" accept=".bin,application/octet-stream" required></label>
+        <dl class="firmware-details">
+          <dt>Velikost</dt><dd id="firmware-size">—</dd>
+          <dt>SHA-256</dt><dd id="firmware-sha">—</dd>
+        </dl>
+        <p id="firmware-check" class="muted" role="status">Vyberte soubor .bin.</p>
+        <div class="confirm">
+          <label class="check"><input type="checkbox" id="firmware-backup"><span>Mám ověřenou zálohu nastavení a počítám s rizikem neúspěšného startu.</span></label>
+          <label class="check"><input type="checkbox" id="firmware-power"><span>Napájení hodin je stabilní. Během zápisu hodiny neodpojím.</span></label>
+        </div>
+        <button id="firmware-upload" type="submit" class="danger" disabled>Ověřit a nahrát původní SV1.2</button>
+      </form>
+    </section>
+  </div>
+  <div class="actions"><button id="logout" type="button">Odhlásit se z obnovy</button></div>
+</div>
+<section class="help">
+  <h3>Připojení při výpadku běžné sítě</h3>
+  <p>Připojte se k zabezpečenému přístupovému bodu IN12-Rescue-XXXXXX. Heslo AP je v místním souboru rescue.json. Poté otevřete <strong>http://192.168.4.1/rescue</strong>.</p>
+  <p>Obnovovací klíč a heslo AP zůstávají soukromé. Nikomu je neposílejte.</p>
+</section>
+<noscript><p class="muted">Pro obnovení potřebujete povolený JavaScript.</p></noscript>
+</main>
+<script>
+"use strict";
+const id=name=>document.getElementById(name),demo=location.protocol==="file:"||new URLSearchParams(location.search).has("demo");
+const rollbackSha="0fd3e2eb24ff50f9ab94d9d61802823ef9aff06920af9273992b4db982358415",rollbackBytes=495920;
+const shaConstants=new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+function sha256(bytes) {
+    const length=bytes.length, padded=new Uint8Array(Math.ceil((length+9)/64)*64);
+    padded.set(bytes);padded[length]=0x80;
+    const data=new DataView(padded.buffer), bits=length*8;
+    data.setUint32(padded.length-8,Math.floor(bits/0x100000000));
+    data.setUint32(padded.length-4,bits>>>0);
+    const hash=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    const w=new Uint32Array(64),ror=(x,n)=>(x>>>n)|(x<<(32-n));
+    for(let offset=0;offset<padded.length;offset+=64) {
+        for(let i=0;i<16;i++)w[i]=data.getUint32(offset+i*4);
+        for(let i=16;i<64;i++){
+            const x=w[i-15],y=w[i-2];
+            const s0=ror(x,7)^ror(x,18)^(x>>>3),s1=ror(y,17)^ror(y,19)^(y>>>10);
+            w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+        }
+        let [a,b,c,d,e,f,g,h]=hash;
+        for(let i=0;i<64;i++){
+            const s1=ror(e,6)^ror(e,11)^ror(e,25),ch=(e&f)^(~e&g);
+            const t1=(h+s1+ch+shaConstants[i]+w[i])>>>0;
+            const s0=ror(a,2)^ror(a,13)^ror(a,22),maj=(a&b)^(a&c)^(b&c);
+            const t2=(s0+maj)>>>0;
+            h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+        }
+        const round=[a,b,c,d,e,f,g,h];
+        for(let i=0;i<8;i++)hash[i]=(hash[i]+round[i])>>>0;
+    }
+    return Array.from(hash,n=>n.toString(16).padStart(8,"0")).join("");
+}
+let token="",device=null,busy=false,polling=false,selected=null,selection=0,reading=false,rolledBack=false;
+const reasons={normal:"Běžný start",manual:"Ruční přepnutí do záchrany",bootLoop:"Opakované neúspěšné starty",display:"Chyba obsluhy displeje",memory:"Nedostatek paměti"};
+const errors={origin:"Požadavek nepochází z rozhraní hodin.",session:"Relace vypršela. Znovu se přihlaste.",busy:"Hodiny již provádějí jinou akci.",key:"Klíč obnovy nebyl přijat.",locked:"Příliš mnoho pokusů. Vyčkejte.",profile:"Obraz není povolený pro tento profil.",image:"Hodiny odmítly obraz SV1.2.",verify:"Ověření přeneseného obrazu selhalo.",write:"Zápis obrazu selhal.",confirm:"Požadavek vyžaduje potvrzení."};
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function message(text,state="") {id("status").textContent=text;id("status").dataset.state=state;}
+function validBoot(value) {return typeof value==="string"&&/^[0-9a-f]{8}$/i.test(value);}
+function validInt(value) {return Number.isSafeInteger(value)&&value>=0;}
+function resetFile() {
+    selection++;selected=null;reading=false;
+    id("firmware-file").value="";id("firmware-size").textContent=id("firmware-sha").textContent="—";
+    id("firmware-check").textContent="Vyberte soubor .bin.";
+    id("firmware-backup").checked=id("firmware-power").checked=false;
+}
+function clearAuth() {token="";id("key").value="";resetFile();}
+function canUpload() {
+    return !demo&&!busy&&!reading&&token&&device?.rescue&&device.ready&&
+        device.flashBytes===4194304&&device.freeBytes>=rollbackBytes&&selected&&
+        selected.file===id("firmware-file").files[0]&&id("firmware-backup").checked&&id("firmware-power").checked;
+}
+function controls() {
+    const authenticated=Boolean(token)||demo, rescue=device?.rescue===true;
+    id("login").hidden=authenticated||rolledBack;
+    id("admin").hidden=!authenticated||rolledBack;
+    id("normal-actions").hidden=!authenticated||!device||rescue;
+    id("rescue-actions").hidden=!authenticated||!rescue;
+    id("login-button").disabled=busy||!device||demo;id("key").disabled=busy;
+    id("refresh").disabled=busy||polling||rolledBack||demo;
+    id("enter").disabled=busy||!token||!device||rescue;
+    id("retry").disabled=busy||!token||!rescue;
+    id("logout").disabled=busy||!token;
+    for(const name of ["firmware-file","firmware-backup","firmware-power"])id(name).disabled=busy||!rescue;
+    id("firmware-upload").disabled=!canUpload();
+}
+function renderState(data) {
+    if(!data||typeof data.rescue!=="boolean"||typeof data.reason!=="string"||
+       !validInt(data.failures)||!validInt(data.uptimeMs)||!validInt(data.flashBytes)||!validInt(data.freeBytes)||
+       !validBoot(data.bootId)||typeof data.ready!=="boolean"||typeof data.rtcOk!=="boolean")
+        throw new Error("Hodiny neposkytly platný stav obnovy.");
+    if(device&&device.bootId!==data.bootId&&token) {clearAuth();message("Hodiny znovu nastartovaly. Přihlaste se znovu.");}
+    device=data;
+    id("mode").dataset.state=data.rescue?"rescue":"normal";
+    id("mode-text").textContent=data.rescue?"Záchranný režim":"Běžný režim";
+    id("reason").textContent=Object.hasOwn(reasons,data.reason)?reasons[data.reason]:"Důvod nebyl rozpoznán";
+    id("failures").textContent=String(data.failures);
+    const secs=Math.floor(data.uptimeMs/1000);
+    id("uptime").textContent=secs<60?secs+" s":Math.floor(secs/60)+" min "+secs%60+" s";
+    id("rtc").textContent=data.rtcOk?"Platná":"Neplatná / nedostupná";
+    id("flash").textContent=(data.flashBytes/1048576).toLocaleString("cs-CZ")+" MiB";
+    id("free").textContent=data.freeBytes.toLocaleString("cs-CZ")+" B";
+    id("ready").textContent=data.ready?"Připravena":"Nedostupná";
+    id("settings-link").hidden=data.rescue||demo;
+    controls();
+}
+async function statusRead() {
+    const response=await fetch("/api/rescue",{cache:"no-store",signal:AbortSignal.timeout(3000)});
+    if(!response.ok)throw new Error("Stav hodin není dostupný.");
+    return response.json();
+}
+async function poll() {
+    if(busy||polling||demo||rolledBack)return;
+    polling=true;controls();
+    try {renderState(await statusRead());}
+    catch {
+        device=null;id("mode").dataset.state="error";id("mode-text").textContent="Bez spojení";
+        id("reason").textContent="Stav hodin se nepodařilo ověřit.";
+        for(const name of ["failures","uptime","rtc","flash","free","ready"])id(name).textContent="—";
+        id("settings-link").hidden=true;
+        controls();
+    } finally {polling=false;controls();}
+}
+class RequestError extends Error {
+    constructor(message,status,code){super(message);this.status=status;this.code=code;}
+}
+async function post(path,body,login=false,extra={},timeout=3500) {
+    if(demo)throw new Error("Místní ukázka nepoužívá síť.");
+    const headers={"X-IN12":"1",...extra};
+    if(!login)headers["X-IN12-Session"]=token;
+    const response=await fetch(path,{method:"POST",body,headers,cache:"no-store",signal:AbortSignal.timeout(timeout)});
+    let data;
+    try{data=await response.json();}catch {data=null;}
+    if(!response.ok||data?.error) {
+        const code=typeof data?.error==="string"?data.error:"";
+        if(!login&&(response.status===401||response.status===403||code==="session"))clearAuth();
+        let explanation=Object.hasOwn(errors,code)?errors[code]:"Požadavek byl odmítnut ("+response.status+").";
+        if(login&&response.status===401)explanation="Klíč obnovy nebyl přijat.";
+        if(login&&response.status===429)explanation="Příliš mnoho pokusů. Vyčkejte.";
+        if(login&&response.status===409)explanation="Hodiny právě provádějí jinou akci.";
+        throw new RequestError(explanation,response.status,code);
+    }
+    return data;
+}
+async function waitForRead() {
+    const deadline=Date.now()+3500;
+    while(polling&&Date.now()<deadline)await delay(60);
+    if(polling)throw new Error("Hodiny právě načítají stav. Požadavek nebyl odeslán.");
+}
+id("refresh").addEventListener("click",poll);
+id("login-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(busy||!device||demo)return;
+    const key=id("key").value;
+    if(!/^[a-f0-9]{32}$/.test(key)){message("Zadejte přesně 32 malých hexadecimálních znaků.","error");return;}
+    busy=true;id("key").value="";controls();message("Ověřuji obnovovací klíč…","busy");
+    try {
+        await waitForRead();
+        const data=await post("/api/rescue/login",new URLSearchParams({key}),true);
+        if(typeof data?.token!=="string"||!/^[a-f0-9]{32}$/.test(data.token))throw new Error("Hodiny neposkytly platnou relaci.");
+        token=data.token;message("Přihlášení k obnově úspěšné.","ok");
+    } catch(error) {clearAuth();message(error.message||"Přihlášení se nezdařilo.","error");}
+    finally {busy=false;controls();}
+});
+id("logout").addEventListener("click",async()=>{
+    if(busy||!token)return;
+    busy=true;controls();
+    try {
+        const result=await post("/api/rescue/logout",new URLSearchParams({confirm:"1"}));
+        if(result?.ok!==true)throw new Error("Server nepotvrdil odhlášení.");
+        message("Relace ukončena.","ok");
+    } catch {message("Server nepotvrdil odhlášení. Místní relace byla ukončena.","error");}
+    finally {clearAuth();busy=false;controls();}
+});
+async function waitBoot(before,expectedRescue) {
+    const deadline=Date.now()+60000;
+    while(Date.now()<deadline) {
+        try {
+            const data=await statusRead();
+            renderState(data);
+            if(data.bootId!==before) {
+                if(data.rescue===expectedRescue) {
+                    message(expectedRescue?"Záchranný režim po restartu potvrzen. Znovu se přihlaste.":"Běžný režim po restartu potvrzen.","ok");
+                } else {
+                    message("Hodiny znovu nastartovaly, ale požadovaný režim nebyl potvrzen. Zkontrolujte aktuální stav.","error");
+                }
+                return;
+            }
+        } catch { /* Wait for the new boot; do not resend the operation. */ }
+        message("Čekám na ověření startu hodin…","busy");
+        await delay(800);
+    }
+    message(expectedRescue?"Návrat hodin se nepodařilo ověřit. Zkuste se připojit k síti IN12-Rescue-XXXXXX.":"Běžný start se nepodařilo ověřit. Záchranný AP se po pokusu může odpojit. Připojte se k běžné Wi-Fi a ověřte hodiny. Požadavek se neopakuje.","error");
+}
+async function restartAction(enter) {
+    if(busy||!token||!device||device.rescue===enter)return;
+    const before=device.bootId, label=enter?"Opravdu restartovat hodiny do záchranného režimu?":"Opravdu zkusit běžný start? Záchranný AP se může odpojit.";
+    if(!confirm(label))return;
+    busy=true;controls();message("Žádám o restart hodin…","busy");
+    let started=false;
+    try {
+        await waitForRead();
+        if(!token)throw new Error("Relace vypršela.");
+        started=true;
+        const result=await post(enter?"/api/rescue/enter":"/api/rescue/retry",new URLSearchParams({confirm:"1"}));
+        if(result?.ok!==true)throw new Error("Odpověď restartu nebyla jednoznačná.");
+        clearAuth();controls();
+        await waitBoot(before,enter);
+    } catch(error) {
+        if(started&&!(error instanceof RequestError)) {
+            clearAuth();controls();await waitBoot(before,enter);
+        } else message(error.message||"Restart nebyl potvrzen.","error");
+    } finally {busy=false;controls();}
+}
+id("enter").addEventListener("click",()=>restartAction(true));
+id("retry").addEventListener("click",()=>restartAction(false));
+async function validateFile() {
+    const seq=++selection,file=id("firmware-file").files[0];
+    selected=null;reading=false;id("firmware-backup").checked=id("firmware-power").checked=false;
+    id("firmware-size").textContent=file?file.size.toLocaleString("cs-CZ")+" B":"—";
+    id("firmware-sha").textContent="—";
+    id("firmware-check").textContent="Vyberte soubor .bin.";
+    controls();
+    if(!file)return;
+    reading=true;id("firmware-check").textContent="Počítám SHA-256 v prohlížeči…";controls();
+    try {
+        if(!/\.bin$/i.test(file.name))throw new Error("Vyberte soubor .bin.");
+        if(file.size!==rollbackBytes)throw new Error("Původní obraz SV1.2 musí mít přesně 495 920 bajtů.");
+        const digest=sha256(new Uint8Array(await file.arrayBuffer()));
+        if(seq!==selection)return;
+        id("firmware-sha").textContent=digest;
+        if(digest!==rollbackSha)throw new Error("SHA-256 neodpovídá původní SV1.2. Zápis není povolen.");
+        selected={file,digest};
+        id("firmware-check").textContent=demo?"Přesný obraz ověřen. Ukázka nic nenahrává.":"Přesný původní obraz SV1.2 je ověřen.";
+    } catch(error) {if(seq===selection)id("firmware-check").textContent=error.message||"Kontrola souboru selhala.";}
+    finally {if(seq===selection){reading=false;controls();}}
+}
+id("firmware-file").addEventListener("change",validateFile);
+for(const name of ["firmware-backup","firmware-power"])id(name).addEventListener("change",controls);
+function isOriginalWeb(html) {
+    // Match the exact ending of the legacy HTML footer, never a title or a
+    // JavaScript string in our own rescue page. No browser parsing/resources.
+    return /<p(?:\s[^>]*)?>\s*(?:[^<]*<a\b[^>]*>[^<]+<\/a>\s*\|\s*)?NixieIN12 HV1\.0 SV1\.2\s*<\/p>\s*<\/div>\s*<\/body>\s*<\/?html>\s*$/i.test(html);
+}
+async function waitOriginal() {
+    const deadline=Date.now()+60000;
+    while(Date.now()<deadline) {
+        try {
+            const response=await fetch("/",{cache:"no-store",signal:AbortSignal.timeout(1800)});
+            if(response.ok&&isOriginalWeb(await response.text())) {
+                rolledBack=true;device=null;id("mode").dataset.state="normal";id("mode-text").textContent="SV1.2";
+                id("reason").textContent="Ověřeno na původním webu hodin.";
+                id("settings-link").hidden=true;id("legacy-return").hidden=false;
+                for(const name of ["failures","uptime","rtc","flash","free","ready"])id(name).textContent="—";
+                message("Návrat k původnímu firmwaru SV1.2 potvrzen.","ok");controls();return;
+            }
+        } catch { /* Read only, never repeat the upload. */ }
+        message("Čekám na původní web SV1.2…","busy");
+        await delay(800);
+    }
+    message("Návrat k SV1.2 se nepodařilo ověřit. Nahrání se automaticky neopakuje. Zkontrolujte skutečný stav hodin a jejich připojení.","error");
+}
+id("firmware-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!canUpload()||!confirm("Opravdu nahrát přesný původní firmware SV1.2? Napájení neodpojujte."))return;
+    const image=selected;
+    busy=true;controls();message("Připravuji jednorázový přenos…","busy");
+    let started=false;
+    try {
+        await waitForRead();
+        if(!token||!device?.rescue||!device.ready||device.freeBytes<rollbackBytes)throw new Error("Hodiny již nejsou připravené. Přenos nebyl zahájen.");
+        const body=new FormData();body.append("firmware",image.file);
+        started=true;message("Přenáším SV1.2. Neodpojujte napájení a nezavírejte stránku.","busy");
+        const response=await post("/api/firmware",body,false,{
+            "X-IN12-Size":String(rollbackBytes),"X-IN12-SHA256":image.digest,
+            "X-IN12-Target":"sv12","X-IN12-Confirm":"1"
+        },120000);
+        if(response?.ok!==true)throw new Error("Odpověď nebyla jednoznačná.");
+        clearAuth();controls();await waitOriginal();
+    } catch(error) {
+        if(started&&!(error instanceof RequestError)) {clearAuth();controls();await waitOriginal();}
+        else message(error.message||"Nahrání nebylo potvrzeno.","error");
+    } finally {id("firmware-backup").checked=id("firmware-power").checked=false;busy=false;controls();}
+});
+if(demo) {
+    renderState({rescue:true,reason:"manual",failures:2,uptimeMs:42000,flashBytes:4194304,freeBytes:1044464,bootId:"11223344",ready:true,rtcOk:true});
+    message("Místní ukázka · žádný síťový požadavek ani zápis.","ok");
+} else {controls();poll();setInterval(poll,5000);}
+</script>
+</body>
+</html>

@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IN-12 · Nastavení</title>
+<style>
+:root{color-scheme:dark;--ink:#e7e5df;--muted:#a7a5a0;--orange:#f0ad72;--line:#383737;--surface:#222426;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#151719;color:var(--ink)}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#272a2b 0,#151719 65%)}
+main{width:min(940px,calc(100% - 32px));margin:auto;padding:48px 0 32px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+nav a{color:var(--muted);font-size:13px;padding:7px 12px;text-decoration:none;border-radius:6px}
+nav a[aria-current="page"]{color:var(--orange);background:#3a2a20}nav a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.eyebrow{color:var(--orange);font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.15em;margin:0 0 8px}
+h1{margin:0;font-size:clamp(24px,5vw,40px);font-weight:500;letter-spacing:-.05em}
+h2{font-size:20px;font-weight:550;margin:0 0 9px;letter-spacing:-.03em}
+p{line-height:1.55}.muted{color:var(--muted);font-size:14px}
+a{color:var(--orange)}.connection{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.indicator{width:7px;height:7px;border-radius:50%;background:#88837a;box-shadow:0 0 0 3px #ffffff08}
+.connection[data-state="ok"] .indicator{background:#85d0a6;box-shadow:0 0 8px #85d0a666}.connection[data-state="demo"] .indicator{background:#e8aa73}.connection[data-state="error"] .indicator{background:#e48975}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px}.connection{margin:0 0 6px}
+@media(max-width:560px){main{padding-top:28px}header{align-items:flex-start;flex-direction:column;gap:5px;margin-bottom:20px}}
+[hidden]{display:none!important}.box{padding:24px;border:1px solid #494a46;border-radius:12px;background:linear-gradient(145deg,#2c2e2e,#1c1e1e);box-shadow:0 12px 25px #0003}
+.box h2{margin-bottom:5px}.box p{margin:8px 0 16px}
+.form-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+label.field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:560}
+small{font-size:12px;color:var(--muted);font-weight:400;line-height:1.45}
+input:not([type="checkbox"]),select{width:100%;min-width:0;background:#171919;border:1px solid #474a48;color:var(--ink);border-radius:5px;padding:10px 11px;font:inherit;font-size:14px}
+input[type="file"]{font-size:12px}input[type="checkbox"]{accent-color:#e8aa73;width:17px;height:17px;margin:0}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:14px;min-height:36px}
+.check span{display:grid;gap:3px}.check input{margin-top:3px;flex-shrink:0}
+button{border:1px solid #535552;border-radius:5px;background:#282c2c;color:var(--ink);padding:10px 15px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer}
+button.primary{color:#21150c;background:#f0ad72;border-color:#ffc18c}button.danger{color:#f5baa8;border-color:#a3695f;background:#382321}
+button:disabled,fieldset:disabled{opacity:.55;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.13)}
+.code{width:150px!important;letter-spacing:.28em;font:600 18px ui-monospace,Consolas,monospace!important}
+.config{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.group{margin:0;border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0;background:#1b1d1e}
+.group legend{padding:0 8px;color:var(--orange);font-size:13px;font-weight:600;letter-spacing:.035em}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.wide{grid-column:1/-1}.section{border-bottom:1px solid var(--line);padding:25px 0}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}.status{position:sticky;top:6px;z-index:3;border-left:2px solid #6f716d;padding:8px 12px;min-height:37px;margin:18px 0;color:var(--muted);font-size:13px;background:#1f2121;overflow-wrap:anywhere}
+.status[data-state="ok"]{border-color:#85d0a6;color:#b1e2c6}.status[data-state="error"]{border-color:#e48975;color:#ffb6a7}.status[data-state="busy"]{border-color:var(--orange);color:var(--orange)}
+.savebar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.savebar p{margin:0}.tag{border:1px solid #4d4e4b;border-radius:5px;color:var(--muted);padding:5px 8px;font-size:11px;white-space:nowrap}
+.import-preview{padding:16px;background:#252827;border:1px solid #50534f;border-radius:6px;margin-top:15px}
+.import-preview dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:8px;margin:14px 0;font-size:13px}.import-preview dt{color:var(--muted)}.import-preview dd{margin:0;overflow-wrap:anywhere}
+.import-preview ul{padding-left:20px;color:#edba8a;font-size:13px;overflow-wrap:anywhere}
+.section-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 25px;align-items:center}
+.section-links a{color:var(--muted);background:#222526;border:1px solid var(--line);border-radius:5px;text-decoration:none;padding:7px 10px;font-size:12px}
+.section-links a:hover{color:var(--orange);border-color:#735536}
+section[id],fieldset[id]{scroll-margin-top:65px}
+.section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.section-title .muted{margin:0 0 16px}
+.clock-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:center;background:radial-gradient(ellipse at 30% 20%,#2d2722,#171919 70%);border:1px solid #44423c;border-radius:8px;padding:17px 18px;margin:12px 0 20px}
+.clock-status .clock-now{font:500 clamp(26px,5vw,36px)/1.2 ui-monospace,Consolas,monospace;color:#f0ad72;letter-spacing:-.04em;margin:4px 0}
+.clock-status dt{color:var(--muted);font-size:12px}.clock-status dd{margin:5px 0 0;font-size:14px;overflow-wrap:anywhere}
+.clock-status .date-now{font-size:14px;color:var(--ink)}.compact{margin:0}
+.device-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 18px;gap:8px}
+.device-info div{min-width:0;padding:12px;background:#1a1c1c;border:1px solid var(--line);border-radius:6px}.device-info dt{font-size:12px;color:var(--muted)}.device-info dd{font-size:14px;overflow-wrap:anywhere;margin:5px 0}
+.alarm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.alarm-card{margin:0;padding:15px;min-width:0;border:1px solid var(--line);border-radius:8px;background:#1a1c1c}
+.alarm-card legend{padding:0 6px;font-size:13px;font-weight:600;color:var(--orange)}
+.day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.day-chip{position:relative;text-align:center;min-width:0}.day-chip input{position:absolute;width:1px;height:1px;opacity:0}
+.day-chip span{display:block;color:var(--muted);border:1px solid #3c403e;border-radius:4px;padding:7px 0;font-size:10px;font-weight:600}
+.day-chip input:checked+span{color:#f1af76;background:#35291f;border-color:#96704f}
+.day-chip input:focus-visible+span{outline:2px solid var(--orange);outline-offset:2px}
+.palette-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.swatch{padding:10px;background:#1a1c1c;border:1px solid var(--line);border-radius:7px;min-width:0}
+.swatch input[type=color]{height:60px;padding:3px;cursor:pointer;border-color:#53534c}
+.storage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 0}.storage-card{padding:14px;background:#1a1c1c;border:1px solid var(--line);border-radius:8px;min-width:0}.storage-card dt{font-size:12px;color:var(--muted)}.storage-card dd{margin:8px 0 0;overflow-wrap:anywhere;font-size:14px}.storage-badge{display:inline-block;font:600 11px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.045em;padding:5px 8px;border:1px solid #525650;border-radius:4px;color:var(--muted)}.storage-badge[data-state="flash"]{color:#ade4be;background:#24372c;border-color:#487457}.storage-badge[data-state="ram"]{color:#f3be8c;background:#3e2e20;border-color:#886649}.storage-badge[data-state="blocked"]{color:#ffb6a7;background:#3e2522;border-color:#9c6257}.storage-description{font-size:13px;font-weight:400;color:var(--muted);line-height:1.5}.rtc-panel{margin:0 0 18px}.rtc-panel .device-info{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:13px}.rtc-note{padding:10px 12px;border-left:2px solid #7d8580;background:#1b1e1d;font-size:13px;color:var(--muted);line-height:1.5}.rtc-note[data-state="warning"]{border-color:var(--orange);color:#e8bc92}.rtc-note[data-state="ok"]{border-color:#85d0a6;color:#b1e2c6}.rtc-basis-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin:14px 0 4px}@media(max-width:480px){.storage-grid,.rtc-panel .device-info,.rtc-basis-form{grid-template-columns:1fr}}
+.firmware-details{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,3fr);gap:10px;font-size:13px;margin:17px 0}.firmware-details dt{color:var(--muted)}.firmware-details dd{margin:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}.firmware-confirm{margin:16px 0;padding:14px;background:#1a1c1c;border-radius:6px;border:1px solid var(--line)}.firmware-confirm .check:last-child{min-height:0}.firmware-details #firmware-sha{font-size:12px}.firmware-details #arduino-password{color:var(--orange);font-size:17px;user-select:all;letter-spacing:.035em}#arduino-panel{margin-top:16px}.network-list{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}.network-list button{font-weight:500;overflow-wrap:anywhere;max-width:100%}.network-list button:disabled{opacity:.55}.swatch .hex{font:500 13px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.03em}
+@media(min-width:701px) and (max-width:900px){.alarm-grid{grid-template-columns:1fr}.alarm-card .fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.alarm-grid{grid-template-columns:1fr}.palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.device-info{grid-template-columns:1fr}.section-title{flex-wrap:wrap}}
+@media(max-width:400px){.clock-status{grid-template-columns:1fr;gap:8px}}
+@media(max-width:700px){.config{grid-template-columns:1fr}.group{padding:17px}}
+@media(max-width:400px){.box{padding:16px}.fields{grid-template-columns:1fr}.savebar{align-items:flex-start;flex-direction:column}.actions button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Hlavní navigace">
+    <a href="index.html">Hodiny</a>
+    <a href="settings.html" aria-current="page">Nastavení</a>
+    <a href="about.html">O projektu</a>
+    <a href="/rescue" id="rescue-link">Záchrana</a>
+</nav>
+<header>
+    <div><p class="eyebrow">HARDWARE / IN-12</p><h1>Nastavení</h1></div>
+    <p class="connection" id="connection"><span class="indicator" aria-hidden="true"></span><span id="connection-text">Čeká na párování</span></p>
+</header>
+<section class="box" id="pairing" aria-labelledby="pair-title">
+    <h2 id="pair-title">Přístup k nastavení</h2>
+    <p class="muted">Vyžádejte si čtyřmístný kód přímo z webu a přečtěte ho na fyzických digitronových hodinách. Ve variantě s povolenými tlačítky lze kód zobrazit také podržením BTN2.</p>
+    <div class="actions"><button id="pair-open" type="button">Zobrazit kód na hodinách</button></div>
+    <p class="muted">Zadejte zobrazený kód do 60 sekund.</p>
+    <form id="pair-form" class="form-row" method="post" action="/api/pair">
+        <label class="field">Párovací kód<input id="code" name="code" class="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" required></label>
+        <button id="pair-button" type="submit" class="primary">Spárovat</button>
+    </form>
+</section>
+<p id="status" class="status" role="status">Pro otevření nastavení je potřeba spárovat hodiny.</p>
+<p id="legacy-return" hidden><a href="/">Otevřít původní web SV1.2</a></p>
+<div id="admin" hidden>
+    <div class="section-links" role="navigation" aria-label="Sekce nastavení">
+        <a href="#clock-config">Čas a displej</a>
+        <a href="#time-config">Ruční čas</a>
+        <a href="#wifi-config">Wi-Fi</a>
+        <a href="#alarms-config">Budíky a oznámení</a>
+        <a href="#led-config">Barvy LED</a>
+        <a href="#maintenance">Údržba</a><a href="#firmware-config">Firmware</a>
+    </div>
+    <section class="box">
+        <h2>Záchranné údaje</h2>
+        <p>Po první instalaci stáhněte rescue.json a uložte ho do správce hesel. Obsahuje heslo sítě IN12-Rescue a klíč pro obnovu bez displeje. Nikomu ho neposílejte. Stažení funguje jednou do dvou minut od spárování, pouze na důvěryhodné síti.</p>
+        <button id="backup-keys" type="button">Stáhnout rescue.json</button>
+    </section>
+    <section class="box" id="storage-overview">
+        <h2>Úložiště nastavení</h2>
+        <p class="muted compact">Firmware oznamuje stav obou samostatných úložišť. Trvalý zápis se potvrzuje až po uložení a následném ověření načtených hodnot.</p>
+        <dl class="storage-grid">
+            <div class="storage-card"><dt>Čas, jas a další nastavení</dt><dd><span class="storage-badge" id="settings-storage-state">Neznámé</span></dd><dd id="settings-storage-detail" class="storage-description">Čeká na načtení.</dd></div>
+            <div class="storage-card"><dt>Budíky, signál a paleta LED</dt><dd><span class="storage-badge" id="alerts-storage-state">Neznámé</span></dd><dd id="alerts-storage-detail" class="storage-description">Čeká na načtení.</dd></div>
+        </dl>
+    </section>
+    <form id="settings-form">
+        <div class="config">
+            <fieldset class="group" id="clock-config">
+                <legend>Čas a synchronizace</legend>
+                <div class="fields">
+                    <label class="check wide"><input name="ntpEnabled" type="checkbox"><span>Automatická synchronizace NTP<small>Udržuje čas přes síť, pokud je dostupná.</small></span></label>
+                    <label class="field wide">NTP server<input name="ntpServer" type="text" maxlength="253" placeholder="time.nist.gov" autocapitalize="off" spellcheck="false" required><small>IP adresa nebo DNS název serveru.</small></label>
+                    <label class="field">Posun pásma v minutách<input name="offsetMinutes" type="number" min="-840" max="840" step="1" required><small>ČR v zimě +60.</small></label>
+                    <label class="field">Letní čas<select name="dst"><option value="eu">Evropské pravidlo</option><option value="us">USA</option><option value="off">Vypnuto</option></select></label>
+                    <label class="check wide"><input name="hour24" type="checkbox"><span>24hodinový formát</span></label>
+                </div>
+            </fieldset>
+            <fieldset class="group">
+                <legend>Displej a jas</legend>
+                <div class="fields">
+                    <label class="field">Ruční jas (0–10)<input name="brightness" type="number" min="0" max="10" step="1" required></label>
+                    <label class="field">Přechod číslic<select name="transition" id="transition"></select></label>
+                    <label class="check wide"><input name="autoBrightness" type="checkbox"><span>Automatický jas<small>Řízený vestavěným fotoodporem.</small></span></label>
+                    <label class="field wide">Prahy fotoodporu<input name="thresholds" type="text" placeholder="10,20,60,90,120,160,200,250" required><small>Osm celých rostoucích hodnot ADC od 0 do 1023, oddělených čárkou.</small></label>
+                    <label class="field">Hystereze ADC<input name="hysteresis" type="number" min="0" max="1023" step="1" required></label>
+                </div>
+            </fieldset>
+            <fieldset class="group wide">
+                <legend>Prevence otravy katod</legend>
+                <div class="fields">
+                    <label class="check wide"><input name="prevention" type="checkbox"><span>Automaticky spouštět preventivní program<small>Spouští uložený program nejvýše jednou za zvolený interval dnů.</small></span></label>
+                    <label class="field">Čas spuštění<input type="time" name="minuteOfDay" required></label>
+                    <label class="field">Opakovat každých (dnů)<input name="everyDays" type="number" min="1" max="65535" step="1" required></label>
+                    <label class="field">Pozice digitronu<select name="position">
+                        <option value="255">Automaticky</option><option value="0">Všechny</option><option value="1">1 – vpravo</option><option value="2">2 – zprava</option><option value="3">3 – zprava</option><option value="4">4 – vlevo</option>
+                    </select></label>
+                    <label class="field">Číslice<select name="digit" id="digit"><option value="255">Automaticky</option></select></label>
+                    <label class="field">Interval střídání<select name="cycleMs" id="cycleMs"></select></label>
+                    <label class="field">Délka programu<select name="durationSeconds" id="durationSeconds"></select></label>
+                </div>
+            </fieldset>
+        </div>
+        <div class="savebar">
+            <p class="muted" id="storage">Úložiště zatím neurčeno.</p>
+            <button type="submit" id="save-button" class="primary">Uložit nastavení</button>
+        </div>
+    </form>
+    <section class="section" id="time-config">
+        <div class="section-title"><div><h2>Ruční nastavení času</h2><p class="muted">Nastavením místního času se vypne automatické NTP.</p></div><button id="time-reload" type="button">Načíst čas</button></div>
+        <div class="clock-status">
+            <div><p class="muted compact">Skutečný čas hodin</p><p class="clock-now" id="device-time">—:—:—</p><p class="date-now compact" id="device-date">Čeká na načtení</p></div>
+            <dl class="compact"><dt>Zdroj času</dt><dd id="device-time-source">—</dd></dl>
+        </div>
+        <section class="box rtc-panel" id="rtc-diagnostics">
+            <h2>RTC a kompatibilita se SV1.2</h2>
+            <p class="muted compact">Čas v obvodu RTC a čas zobrazovaný na hodinách jsou samostatné údaje. Původní SV1.2 ukládá místní čas. Firmware 2.0 z něj může pomocí známého posunu odvodit skutečný čas i při změně letního času.</p>
+            <dl class="device-info">
+                <div><dt>Čas přímo z registrů RTC</dt><dd id="rtc-raw">—</dd></div>
+                <div><dt>Platnost čtení</dt><dd id="rtc-valid">—</dd></div>
+                <div><dt>Interpretace uloženého času</dt><dd id="rtc-basis">—</dd></div>
+                <div><dt>Podklad pro interpretaci</dt><dd id="rtc-evidence">—</dd></div>
+                <div><dt>Fixní kalibrační posun RTC</dt><dd id="rtc-offset">—</dd></div>
+            </dl>
+            <p id="rtc-note" class="rtc-note">Čeká na načtení diagnostiky.</p>
+            <form id="rtc-basis-form" class="rtc-basis-form">
+                <label class="field">Ruční určení interpretace RTC<select id="rtc-basis-select" name="basis">
+                    <option value="unknown">Neznámá – nedůvěřovat RTC</option>
+                    <option value="local">Místní čas (kompatibilní se SV1.2)</option>
+                    <option value="utc">UTC</option>
+                </select></label>
+                <button id="rtc-basis-save" type="submit">Potvrdit interpretaci</button>
+            </form>
+            <p class="muted compact">Volbou pouze uložíte podklad pro čtení RTC. Místní volba kalibruje fixní posun podle nastaveného pásma včetně letního času. Registry RTC zůstanou beze změny. Určení je dostupné při trvalém nastavení ve flash. Po návratu k SV1.2 zkontrolujte čas zejména po změně letního času.</p>
+        </section>
+        <form id="time-form" class="box">
+            <div class="fields">
+                <label class="field">Místní datum a čas<input id="manual-local" name="local" type="datetime-local" step="1" min="2000-01-01T00:00:00" max="2099-12-31T23:59:59" required><small>Podle pásma nastaveného v hodinách.</small></label>
+                <div class="actions"><button id="from-computer" type="button">Převzít z počítače</button></div>
+                <label class="check wide"><input name="writeRtc" id="write-rtc" type="checkbox"><span>Zapsat místní čas také do RTC (SV1.2)<small>Výchozí volba je pouze ruční čas v RAM. Zápis vyžaduje trvalé nastavení ve flash a uloží místní čas se značkou kompatibilní se SV1.2. Po návratu k SV1.2 po změně letního času zkontrolujte správnost hodin.</small></span></label>
+            </div>
+            <div class="actions"><button id="time-save" type="submit" class="primary">Nastavit čas</button></div>
+            <p class="muted compact" id="time-status"></p>
+        </form>
+    </section>
+    <section class="section" id="wifi-config">
+        <div class="section-title"><div><h2>Wi-Fi</h2><p class="muted">Informace o připojení a místní obnova sítě.</p></div><button id="wifi-reload" type="button">Načíst síť</button></div>
+        <dl class="device-info">
+            <div><dt>Připojená síť</dt><dd id="wifi-current">—</dd></div>
+            <div><dt>Adresa hodin</dt><dd id="wifi-ip">—</dd></div>
+            <div><dt>Síla signálu</dt><dd id="wifi-rssi">—</dd></div>
+        </dl>
+        <div class="box" id="wifi-instructions">
+            <h2>Obnova Wi-Fi</h2>
+            <p class="muted">Při funkčním Wi-Fi připojení můžete otevřít dočasný přístupový bod přímo z administrace. Pokud se hodiny do 30 sekund po zapnutí nebo odpojení nepřipojí k Wi-Fi, otevřou ho automaticky. U varianty s povolenými tlačítky lze také podržet obě po dobu 3 sekund.</p>
+            <p class="muted">Na 5 minut se otevře privátní síť IN12-xxxxxx. Osmimístné heslo se zobrazuje po čtveřicích. Pokud hodiny znají čas, ukazují heslo prvních 12 sekund každé minuty od otevření sítě. První čtyři číslice mají zhasnutou dvojtečku, druhé čtyři rozsvícenou.</p>
+            <p class="muted">Připojte telefon nebo počítač k této síti, otevřete <strong>http://192.168.4.1/settings.html</strong>, zvolte Zobrazit kód na hodinách a spárujte se přímo v dočasné síti. Poté se zpřístupní formulář pro obnovu Wi-Fi.</p>
+            <div class="actions"><button id="wifi-open" type="button">Otevřít přístupový bod</button></div>
+            <p id="wifi-open-note" class="muted compact" role="status"></p>
+        </div>
+        <div id="wifi-recovery" hidden>
+            <p class="muted" id="wifi-recovery-info"></p>
+            <form id="wifi-form" class="box" method="post" action="/api/wifi">
+                <div class="section-title"><div><h2>Připojit k síti</h2><p class="muted">Zkušební připojení probíhá přes privátní přístupový bod.</p></div><button id="wifi-scan" type="button">Vyhledat sítě</button></div>
+                <div id="wifi-networks" class="network-list" hidden aria-label="Nalezené Wi-Fi sítě"></div>
+                <div class="fields">
+                    <label class="field">Název sítě (SSID)<input id="wifi-ssid" name="ssid" type="text" maxlength="32" autocomplete="off" required><small>1–32 bajtů.</small></label>
+                    <label class="field">Heslo WPA2<input id="wifi-password" name="password" type="password" minlength="8" maxlength="63" autocomplete="new-password" required><small>8–63 znaků ASCII.</small></label>
+                    <label class="check wide"><input name="remember" id="wifi-remember" type="checkbox"><span>Zapamatovat síť<small>Po úspěšném testu se profil Wi-Fi uloží do SDK flash, i když je ostatní nastavení v RAM.</small></span></label>
+                </div>
+                <p class="muted" id="wifi-status"></p>
+                <div class="actions">
+                    <button id="wifi-connect" type="submit" class="primary">Zkusit připojení</button>
+                    <button id="wifi-close" type="button">Ukončit přístupový bod</button>
+                </div>
+            </form>
+        </div>
+    </section>
+    <form id="alerts-form">
+        <section class="section" id="alarms-config">
+            <div class="section-title"><div><h2>Budíky a oznámení</h2><p class="muted">Konfigurace tří budíků a pravidelného signálu.</p></div><button id="alerts-reload" type="button">Načíst hodnoty</button></div>
+            <p class="muted">Časový plán se používá pro evidenci událostí. Přehrávání vyžaduje volitelný zvukový modul a jeho podporu ve firmwaru. Stav výstupu: <span class="tag" id="audio-output">Zjišťuji…</span></p>
+            <div class="actions"><button id="audio-stop" type="button" hidden>Zastavit zvuk</button></div>
+            <div id="alarms" class="alarm-grid"></div>
+            <fieldset class="group" style="margin-top:18px">
+                <legend>Pravidelný signál</legend>
+                <div class="fields">
+                    <label class="field">Opakovaný signál<select name="interval" id="signal-interval"></select></label>
+                    <label class="field">Číslo zvuku<input name="signalSound" type="number" min="0" max="255" step="1" required><small>0 = bez zvuku.</small></label>
+                    <label class="field">Hlasitost (0–30)<input name="signalVolume" type="number" min="0" max="30" step="1" required></label>
+                    <label class="check wide"><input name="speakHour" type="checkbox"><span>Hodinové hlášení<small>Při pravidelném signálu v celou hodinu se místo běžné stopy přehraje číslo hodiny 1–24 ze složky 03. Půlnoc je 24.</small></span></label>
+                </div>
+            </fieldset>
+        </section>
+        <section class="section" id="led-config">
+            <h2>Paleta LED</h2>
+            <p class="muted">Osm barev lze zvolit ve vzorníku nebo zadat přesně jako #RRGGBB. Náhled funguje vždy ve webu. Podsvícení hodin vyžaduje volitelné fyzické LED a povolený výstup: <span class="tag" id="led-output">Zjišťuji…</span></p>
+            <div id="palette" class="palette-grid"></div>
+            <div class="savebar">
+                <p class="muted" id="alerts-storage">Úložiště zatím neurčeno.</p>
+                <button id="alerts-save" type="submit" class="primary">Uložit budíky a barvy</button>
+            </div>
+            <p class="muted compact" id="alerts-status"></p>
+        </section>
+    </form>
+    <section class="section" id="maintenance">
+        <h2>Import nastavení</h2>
+        <p class="muted">Vyberte soubor exportu IN-12. Nejdříve se zobrazí náhled podporovaných změn a upozornění. Při potvrzení se hodnoty doplní do formuláře k dalšímu uložení.</p>
+        <label class="field">Soubor JSON<input type="file" id="import-file" accept=".json,application/json"></label>
+        <div class="import-preview" id="import-preview" hidden>
+            <h2>Náhled importu</h2>
+            <dl id="import-details"></dl>
+            <ul id="import-warnings"></ul>
+            <div class="actions">
+                <button id="import-apply" type="button" class="primary">Použít do formuláře</button>
+                <button id="import-cancel" type="button">Zrušit</button>
+            </div>
+        </div>
+    </section>
+    <section class="section">
+        <h2>Ruční servis</h2>
+        <p class="muted">Spustí uložený program katod. Změny programu nejprve uložte výše.</p>
+        <div class="actions">
+            <button type="button" id="ntp-now">Synchronizovat čas nyní</button>
+            <button type="button" id="service-start">Spustit program katod</button>
+            <button type="button" id="service-stop">Ukončit program</button>
+        </div>
+    </section>
+    <section class="section">
+        <h2>Restart hodin</h2>
+        <p class="muted">Po restartu bude nutné znovu provést párování. Uložené změny zůstávají zachované podle použitého úložiště.</p>
+        <button type="button" id="restart" class="danger">Restartovat hodiny</button>
+    </section>
+    <section class="section" id="firmware-config">
+        <div class="section-title"><div><h2>Aktualizace firmwaru</h2><p class="muted">Lokální ověřený obraz pro desku IN-12 HV1.0.</p></div><button id="firmware-reload" type="button">Načíst stav</button></div>
+        <dl class="device-info">
+            <div><dt>Stav</dt><dd id="firmware-status">Čeká na načtení</dd></div>
+            <div><dt>Volné místo pro aktualizaci</dt><dd id="firmware-space">—</dd></div>
+            <div><dt>Velikost flash</dt><dd id="firmware-flash">—</dd></div>
+        </dl>
+        <form id="firmware-form" class="box" method="post" action="/api/firmware" enctype="multipart/form-data">
+            <h2>Soubor firmwaru</h2>
+            <p class="muted">Vyberte správný cíl a soubor .bin. Velikost, označení desky a SHA-256 se kontrolují ještě ve vašem prohlížeči.</p>
+            <div class="fields">
+                <label class="field wide">Cílový firmware<select id="firmware-target" name="target" required>
+                    <option value="" selected disabled>Vyberte cíl</option>
+                    <option value="lab">IN-12 HV1.0 · firmware 2.0 (lokální sestavení)</option>
+                    <option value="sv12">Návrat k původní SV1.2</option>
+                </select></label>
+                <label class="field wide">Obraz firmwaru<input type="file" id="firmware-file" name="firmware" accept=".bin,application/octet-stream" required></label>
+            </div>
+            <dl class="firmware-details">
+                <dt>Velikost souboru</dt><dd id="firmware-file-size">—</dd>
+                <dt>SHA-256</dt><dd id="firmware-sha">—</dd>
+            </dl>
+            <p id="firmware-check" class="muted" role="status">Nejdříve vyberte cíl a soubor .bin.</p>
+            <p class="muted" id="firmware-rollback-note" hidden>Při návratu k SV1.2 bude webové rozhraní odpovídat původnímu firmwaru. Před pokračováním ověřte zálohu nastavení a počítejte s rizikem, že se hodiny po zápisu nespustí.</p>
+            <div class="firmware-confirm">
+                <label class="check"><input type="checkbox" id="firmware-backup"><span>Mám ověřenou zálohu nastavení a počítám s rizikem neúspěšného startu.</span></label>
+                <label class="check"><input type="checkbox" id="firmware-power"><span>Napájení hodin je stabilní. Během zápisu hodiny neodpojím.</span></label>
+            </div>
+            <div class="actions">
+                <button id="firmware-upload" type="submit" class="primary" disabled>Nahrát firmware</button>
+                <button id="arduino-open" type="button" disabled>Otevřít okno ArduinoOTA</button>
+            </div>
+        </form>
+        <div id="arduino-panel" class="box" hidden>
+            <div class="section-title"><div><h2>Dočasné ArduinoOTA</h2><p class="muted">Přenos se spouští samostatně z počítače se zvoleným souborem.</p></div><span class="tag" id="arduino-left">—</span></div>
+            <dl class="firmware-details">
+                <dt>Adresa hodin</dt><dd id="arduino-host">—</dd>
+                <dt>Port</dt><dd id="arduino-port">8266</dd>
+                <dt>Dočasné heslo</dt><dd><code id="arduino-password">—</code></dd>
+            </dl>
+            <p class="muted">Heslo je platné pouze v tomto časovém okně. Po uzavření stránky nebo okna je web přestane zobrazovat. Ze stránky se soubor přes ArduinoOTA automaticky neodesílá.</p>
+            <button type="button" id="arduino-close">Zrušit okno ArduinoOTA</button>
+        </div>
+        <p class="muted">Centrální aktualizační služba ota.myslenka.net je zatím vypnutá. Pro ruční obnovu je dostupný <a href="/rescue" id="rescue-details-link">záchranný režim hodin</a>.</p>
+    </section>
+    <div class="actions"><button type="button" id="logout">Ukončit místní relaci</button></div>
+</div>
+<noscript><p class="muted">Pro správu hodin je potřeba JavaScript.</p></noscript>
+</main>
+<script>
+"use strict";
+const id = name => document.getElementById(name);
+const form = id("settings-form");
+const demo = location.protocol === "file:" || new URLSearchParams(location.search).has("demo");
+if (demo && location.protocol !== "file:") for (const link of document.querySelectorAll("nav a")) link.href += "?demo";
+if(demo) {
+    if(location.protocol==="file:") {id("rescue-link").href="rescue.html";id("rescue-details-link").href="rescue.html";}
+    else id("rescue-details-link").href="/rescue?demo";
+}
+let token = "", active = false, busy = false, revision = 0, storage = "", draftImport = null;
+const fields = {
+    ntpEnabled:"Automatická synchronizace",ntpServer:"NTP server",hour24:"24hodinový formát",
+    offsetMinutes:"Posun pásma",dst:"Letní čas",transition:"Přechod",brightness:"Ruční jas",
+    autoBrightness:"Automatický jas",thresholds:"Prahy fotoodporu",hysteresis:"Hystereze",
+    prevention:"Automatická prevence",minuteOfDay:"Čas prevence",everyDays:"Interval prevence",
+    position:"Pozice",digit:"Číslice",cycleMs:"Interval střídání",durationSeconds:"Délka programu"
+};
+const bools = ["ntpEnabled","hour24","autoBrightness","prevention"];
+const numbers = ["offsetMinutes","transition","brightness","hysteresis","minuteOfDay","everyDays","position","digit","cycleMs","durationSeconds"];
+const cycles = [100,500,1000,10000,60000,600000,1800000];
+const durations = [900,1800,3600,7200,10800,21600,32400,43200];
+function addOptions(select, values, label) {
+    for(const n of values) {
+        const option = document.createElement("option");
+        option.value = n;
+        option.textContent = label(n);
+        select.append(option);
+    }
+}
+addOptions(id("transition"), Array.from({length:13},(_,i)=>i), n=>n === 0 ? "Bez přechodu" : n + " · " + (n*210) + " ms");
+addOptions(id("digit"), Array.from({length:10},(_,i)=>i), n=>String(n));
+addOptions(id("cycleMs"),cycles,n=>n<1000?n+" ms":n<60000?n/1000+" s":n/60000+" min");
+addOptions(id("durationSeconds"),durations,n=>n<3600?n/60+" min":n/3600+" h");
+
+let simulated = {
+    revision:1,storage:"ram",ntpServer:"time.nist.gov",ntpEnabled:true,hour24:true,
+    offsetMinutes:60,dst:"eu",transition:3,brightness:5,autoBrightness:false,
+    thresholds:"10,20,60,90,120,160,200,250",hysteresis:3,prevention:false,
+    minuteOfDay:180,everyDays:1,position:255,digit:255,cycleMs:1000,durationSeconds:900
+};
+let simulatedService = false;
+
+function message(text, state = "") {
+    id("status").textContent = text;
+    id("status").dataset.state = state;
+}
+function connection(text,state) {
+    id("connection-text").textContent = text;
+    id("connection").dataset.state = state;
+}
+function setActive(enabled) {
+    active = enabled;
+    id("admin").hidden = !enabled;
+    id("pairing").hidden = enabled || demo;
+    connection(demo ? "Ukázka" : enabled ? "Spárováno" : "Čeká na párování", demo ? "demo" : enabled ? "ok" : "");
+}
+function setBusy(value) {
+    busy = value;
+    for(const control of document.querySelectorAll("button,input,select")) control.disabled = value;
+    id("save-button").disabled = value || storage === "blocked";
+    applyAuxAvailability();
+}
+function hostValid(value) {
+    if(typeof value !== "string" || value.length < 1 || value.length > 253) return false;
+    const labels = value.split(".");
+    if(!labels.every(s=>s.length >= 1 && s.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(s))) return false;
+    if(labels.every(s=>/^\d+$/.test(s))) return labels.length === 4 && labels.every(s=>(s==="0"||s[0]!=="0") && Number(s)<=255);
+    return true;
+}
+function normalize(key,value) {
+    if(key === "thresholds" && typeof value === "string") return value.split(",").map(s=>s.trim()).join(",");
+    return value;
+}
+function valid(key,v) {
+    if(bools.includes(key)) return typeof v === "boolean";
+    if(key==="ntpServer") return hostValid(v);
+    if(key==="dst") return ["eu","us","off"].includes(v);
+    if(key==="thresholds") {
+        if(typeof v!=="string") return false;
+        const a=v.split(",");
+        return a.length===8 && a.every((s,i)=>/^\d+$/.test(s)&&Number(s)<=1023&&(!i||Number(a[i-1])<Number(s)));
+    }
+    if(!Number.isInteger(v)) return false;
+    const ranges={offsetMinutes:[-840,840],transition:[0,12],brightness:[0,10],hysteresis:[0,1023],minuteOfDay:[0,1439],everyDays:[1,65535]};
+    if(Object.hasOwn(ranges,key)) return v>=ranges[key][0]&&v<=ranges[key][1];
+    if(key==="position") return [0,1,2,3,4,255].includes(v);
+    if(key==="digit") return v===255||v>=0&&v<=9;
+    if(key==="cycleMs") return cycles.includes(v);
+    if(key==="durationSeconds") return durations.includes(v);
+    return false;
+}
+function ensureFields(value) {
+    for(const key of Object.keys(fields)) if(!valid(key,value[key])) throw new Error("Neplatná hodnota: "+fields[key]);
+    return value;
+}
+function timeString(minute) {
+    return String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0");
+}
+function applyFields(values) {
+    for(const [key,value] of Object.entries(values)) {
+        if(!Object.hasOwn(fields,key)) continue;
+        const control=form.elements.namedItem(key);
+        if(bools.includes(key)) control.checked=value;
+        else control.value=key==="minuteOfDay"?timeString(value):String(value);
+    }
+}
+function readFields() {
+    const values={};
+    for(const key of Object.keys(fields)) {
+        const control=form.elements.namedItem(key);
+        if(bools.includes(key)) values[key]=control.checked;
+        else if(key==="minuteOfDay") {
+            const [h,m]=control.value.split(":").map(Number);
+            values[key]=h*60+m;
+        } else if(numbers.includes(key)) values[key]=control.value===""?NaN:Number(control.value);
+        else values[key]=normalize(key,control.value);
+    }
+    return ensureFields(values);
+}
+const storageInfo={
+    flash:["Trvale ve flash","Změny po potvrzeném uložení zůstanou i po restartu."],
+    ram:["Dočasně v RAM","Změny se po restartu neuchovají."],
+    blocked:["Ukládání zablokováno","Aktuální hodnoty jsou dostupné pouze ke čtení."],
+    unknown:["Neznámé","Stav úložiště zatím nebylo možné ověřit."]
+};
+function showStorage(group,value) {
+    const state=Object.hasOwn(storageInfo,value)?value:"unknown",info=storageInfo[state];
+    const badge=id(group+"-storage-state");
+    badge.dataset.state=state;
+    badge.textContent=demo?"Ukázka · RAM":info[0];
+    id(group+"-storage-detail").textContent=demo?"Simulované změny v paměti stránky.":info[1];
+}
+function sameValues(expected,actual) {
+    return Object.entries(expected).every(([key,value])=>{
+        if(/^led[0-7]$/.test(key))return typeof actual[key]==="string"&&actual[key].toLowerCase()===value.toLowerCase();
+        return actual[key]===value;
+    });
+}
+function displaySettings(data) {
+    ensureFields(data);
+    if(!Number.isSafeInteger(data.revision)||data.revision<0||!["ram","flash","blocked"].includes(data.storage)) throw new Error("Neznámý stav konfigurace.");
+    revision=data.revision;
+    timeRevision=data.revision;
+    storage=data.storage;
+    showStorage("settings",storage);
+    if(storage!=="flash") id("write-rtc").checked=false;
+    applyFields(data);
+    id("storage").textContent = demo?"Ukázka · změny v paměti stránky":storageInfo[storage][0]+". "+storageInfo[storage][1];
+    id("save-button").disabled = busy || storage==="blocked";
+}
+function endSession() {
+    token="";
+    clearFirmwareSession();
+    alertsLoaded=timeLoaded=wifiLoaded=wifiRecovery=wifiCanOpen=audioEnabled=false;
+    id("wifi-password").value="";
+    id("wifi-remember").checked=false;
+    id("manual-local").value="";
+    id("write-rtc").checked=false;
+    rtcMetadata=null;
+    id("code").value="";
+    cancelImport();
+    setActive(false);
+}
+class ApiError extends Error {
+    constructor(message,status,code) { super(message); this.status=status; this.code=code; }
+}
+const errorLabels={
+    origin:"Požadavek nepochází z rozhraní těchto hodin. Otevřete jejich web přímo.",
+    session:"Relace vypršela nebo je neplatná. Znovu spárujte hodiny.",
+    code:"Párovací kód je neplatný. Zkontrolujte kód na fyzických hodinách.",
+    locked:"Párování je dočasně zablokované. Vyčkejte 5 minut a znovu zvolte Zobrazit kód na hodinách nebo podržte BTN2.",
+    pairing:"Párování není aktivní. Zvolte Zobrazit kód na hodinách nebo podržte BTN2 a použijte zobrazený kód.",
+    storage:"Úložiště odmítlo zápis nastavení. Zkontrolujte jeho stav.",
+    service:"Program katod nelze provést v aktuálním stavu hodin.",
+    revision:"Nastavení se mezitím změnilo. Obnovte stránku, znovu spárujte hodiny a načtěte aktuální stav. Neuložené změny zůstanou bez zápisu.",
+    invalid:"Hodiny odmítly některé hodnoty. Zkontrolujte nastavení.",
+    ntp:"Synchronizace NTP není dostupná v aktuálním stavu.",
+    action:"Hodiny neznají požadovanou servisní akci.",
+    confirm:"Hodiny vyžadují potvrzení restartu.",
+    serialization:"Hodiny nemohly zpracovat odpověď. Zkuste znovu načíst stav.",
+    profile:"Aktualizace není pro tento profil desky dostupná.",
+    image:"Hodiny odmítly obraz firmwaru.",
+    verify:"Kontrola přeneseného obrazu selhala.",
+    write:"Zápis firmwaru se nezdařil.",
+    ambiguous:"Zadaný místní čas je při změně letního času dvojznačný. Vložte jednoznačný čas.",
+    nonexistent:"Zadaný místní čas kvůli přechodu na letní čas neexistuje.",
+    rtc:"Čas běží ručně a NTP je vypnuté. Zápis do RTC se nepodařilo ověřit.",
+    rtcStorage:"Místní čas byl zapsán a ověřen v RTC, jeho podklad se však nepodařilo trvale uložit. NTP je vypnuté.",
+    recovery:"Změna Wi-Fi je dostupná jen přes dočasný přístupový bod.",
+    busy:"Hodiny již provádějí jinou akci. Vyčkejte.",
+    credentials:"Název sítě nebo heslo není platné."
+};
+async function request(path,body=null,pair=false,extraHeaders={},timeoutMs=3500) {
+    if(demo) throw new Error("Místní ukázka nepoužívá síť.");
+    const headers={"X-IN12":"1",...extraHeaders};
+    if(!pair) headers["X-IN12-Session"]=token;
+    const response=await fetch(path,{method:body===null?"GET":"POST",headers,body,cache:"no-store",signal:AbortSignal.timeout(timeoutMs)});
+    let json;
+    try { json=await response.json(); } catch { json={}; }
+    if(!response.ok||json.error) {
+        if(!pair&&(response.status===401||response.status===403||json.error==="session")) endSession();
+        const explanation=typeof json.error==="string"&&Object.hasOwn(errorLabels,json.error)
+            ? errorLabels[json.error] : "Požadavek selhal ("+response.status+").";
+        throw new ApiError(explanation,response.status,json.error);
+    }
+    return json;
+}
+async function post(path,body) {
+    const result=await request(path,body);
+    if(result.ok!==true) throw new ApiError("Hodiny nepotvrdily požadavek.");
+}
+async function loadSettings() {
+    const data=demo?simulated:await request("/api/settings");
+    displaySettings(data);
+    setActive(true);
+    return data;
+}
+id("backup-keys").addEventListener("click",async()=>{
+    if(!active||busy||demo)return;
+    setBusy(true);
+    try {
+        const data=await request("/api/device-backup",new URLSearchParams({confirm:"1"}));
+        if(!/^[a-f0-9]{32}$/.test(data.rescueKey)||!/^[a-f0-9]{20}$/.test(data.apPassword))throw new Error();
+        const link=document.createElement("a");
+        link.href=URL.createObjectURL(new Blob([JSON.stringify({rescueKey:data.rescueKey,apPassword:data.apPassword})],{type:"application/json"}));
+        link.download="rescue.json";
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        message("Ověřte stažení rescue.json a uložte ho mimo hodiny.","ok");
+    } catch(e) {
+        message("Záloha se nezdařila. Spárujte se znovu. Pokud problém trvá, záchranné úložiště může být nedostupné.","error");
+    } finally {setBusy(false);}
+});
+id("pair-open").addEventListener("click",async()=>{
+    if(busy||active||demo) return;
+    setBusy(true);message("Žádám o zobrazení párovacího kódu…","busy");
+    try {
+        const result=await request("/api/pair/open",new URLSearchParams(),true);
+        if(result.ok!==true)throw new ApiError("Hodiny nepotvrdily zobrazení kódu.");
+        id("code").value="";
+        message("Přečtěte čtyřmístný kód přímo na fyzických hodinách a zadejte ho do 60 sekund.","ok");
+    } catch(error) {
+        if(error.code==="busy") message("Kód už může být zobrazen na hodinách, případně je dočasně omezeno další vyžádání. Přečtěte kód nebo chvíli vyčkejte.","error");
+        else message(error.message||"Zobrazení kódu nebylo potvrzeno.","error");
+    } finally {setBusy(false);id("code").focus();}
+});
+id("pair-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(busy) return;
+    const code=id("code").value;
+    if(!/^\d{4}$/.test(code)) {message("Zadejte čtyři číslice.","error");return;}
+    setBusy(true);message("Ověřuji párovací kód…","busy");
+    try {
+        const result=await request("/api/pair",new URLSearchParams({code}),true);
+        if(typeof result.token!=="string"||!result.token||result.token.length>256) throw new Error("Hodiny neposkytly platnou relaci.");
+        token=result.token;
+        id("code").value="";
+        await loadSettings();
+        await loadAuxiliary();
+        if(!active) throw new Error("Relace vypršela.");
+        message("Hodiny spárovány. Nastavení načteno.","ok");
+    } catch(error) {endSession();message(error.message||"Párování selhalo.","error");}
+    finally {setBusy(false);}
+});
+form.addEventListener("submit", async event=>{
+    event.preventDefault();
+    if(busy||!active||storage==="blocked") return;
+    try {
+        const values=readFields();
+        setBusy(true);message("Ukládám nastavení…","busy");
+        if(demo) simulated={...simulated,...values,revision:simulated.revision+1};
+        else {
+            const params=new URLSearchParams({revision:String(revision)});
+            for(const [key,value] of Object.entries(values)) params.set(key,typeof value==="boolean"?(value?"1":"0"):String(value));
+            await post("/api/settings",params);
+        }
+        const loaded=await loadSettings();
+        if(!sameValues(values,loaded)) message("Server potvrdil zápis, následná kontrola však vrátila jiné hodnoty.","error");
+        else if(storage==="blocked")message("Následné čtení hlásí blokované úložiště. Trvalé uložení nelze potvrdit.","error");
+        else message(demo?"Ukázka nastavení uložena do paměti stránky.":"Nastavení uloženo a znovu načteno. "+(storage==="flash"?"Trvalá paměť flash.":"Dočasná paměť RAM."),"ok");
+    } catch(error) {
+        if(error.code==="storage"&&active)try{await loadSettings();}catch{}
+        message(error.message||"Uložení selhalo.","error");
+    }
+    finally {setBusy(false);}
+});
+function humanValue(key,value) {
+    if(typeof value==="boolean") return value?"Ano":"Ne";
+    if(key==="minuteOfDay") return timeString(value);
+    return String(value);
+}
+function cancelImport() {
+    draftImport=null;
+    id("import-preview").hidden=true;
+    id("import-file").value="";
+    id("import-details").replaceChildren();
+    id("import-warnings").replaceChildren();
+}
+id("import-file").addEventListener("change",async event=>{
+    const file=event.target.files[0];
+    if(!file) return;
+    try {
+        if(file.size>65536) throw new Error("Import je příliš velký.");
+        const data=JSON.parse(await file.text());
+        if(!data||data.format!=="in12-import-v1"||!data.settings||Array.isArray(data.settings)||typeof data.settings!=="object") throw new Error("Nepodporovaný formát importu.");
+        const values={}, warnings=Array.isArray(data.warnings)?data.warnings.filter(w=>typeof w==="string").slice(0,30).map(w=>w.slice(0,500)):[];
+        for(const [key,raw] of Object.entries(data.settings)) {
+            if(!Object.hasOwn(fields,key)) {warnings.push("Přeskočeno neznámé pole: "+key.slice(0,100));continue;}
+            const value=normalize(key,raw);
+            if(!valid(key,value)) throw new Error("Import obsahuje neplatnou hodnotu: "+fields[key]);
+            values[key]=value;
+        }
+        if(!Object.keys(values).length) throw new Error("Import neobsahuje podporovaná nastavení.");
+        draftImport=values;
+        id("import-details").replaceChildren();
+        for(const [key,value] of Object.entries(values)) {
+            const term=document.createElement("dt"), detail=document.createElement("dd");
+            term.textContent=fields[key]; detail.textContent=humanValue(key,value);
+            id("import-details").append(term,detail);
+        }
+        id("import-warnings").replaceChildren();
+        for(const warning of warnings) {const li=document.createElement("li");li.textContent=warning;id("import-warnings").append(li);}
+        id("import-preview").hidden=false;
+        message("Zkontrolujte náhled importu. Hodnoty dosud nebyly uloženy.");
+    } catch(error) {cancelImport();message(error.message||"Import selhal.","error");}
+});
+id("import-cancel").addEventListener("click",cancelImport);
+id("import-apply").addEventListener("click",()=>{
+    if(!draftImport||!active||storage==="blocked") return;
+    applyFields(draftImport);
+    cancelImport();
+    message("Import byl doplněn do formuláře. Pro zápis použijte Uložit nastavení.","ok");
+    id("save-button").scrollIntoView({block:"center"});
+});
+async function operation(path,params,success,simulation) {
+    if(busy||!active) return;
+    setBusy(true);message("Odesílám požadavek…","busy");
+    try {
+        if(demo) simulation();
+        else await post(path,new URLSearchParams(params));
+        message((demo?"Ukázka · ":"")+success,"ok");
+    } catch(error) {message(error.message||"Požadavek selhal.","error");}
+    finally {setBusy(false);}
+}
+id("ntp-now").addEventListener("click",()=>operation("/api/ntp",{},"Synchronizace vyžádána.",()=>{}));
+id("service-start").addEventListener("click",()=>operation("/api/service",{action:"start"},"Program katod spuštěn.",()=>{
+    if(simulatedService) throw new Error("Program katod již běží.");
+    simulatedService=true;
+}));
+id("service-stop").addEventListener("click",()=>operation("/api/service",{action:"stop"},"Program katod ukončen.",()=>{simulatedService=false;}));
+id("audio-stop").addEventListener("click",()=>{if(audioEnabled) operation("/api/audio/stop",{},"Příkaz k zastavení zvuku byl přijat.",()=>{});});
+id("logout").addEventListener("click",async()=>{
+    if(busy||!active) return;
+    if(demo) {
+        displaySettings(simulated);
+        message("Ukázka · místní relace obnovena.","ok");
+        return;
+    }
+    setBusy(true);
+    try {
+        await post("/api/logout",new URLSearchParams());
+        message("Relace ukončena. Pro nový přístup znovu spárujte hodiny.","ok");
+    } catch {
+        message("Server ukončení relace nepotvrdil. Token v tomto prohlížeči byl odstraněn.","error");
+    } finally {endSession();setBusy(false);}
+});
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function bootId(value) {
+    return typeof value==="string"&&/^[0-9a-f]{8}$/i.test(value)?value.toLowerCase():null;
+}
+async function waitRestart(before) {
+    const deadline=Date.now()+30000;
+    while(Date.now()<deadline) {
+        try {
+            const response=await fetch("/debug",{cache:"no-store",signal:AbortSignal.timeout(1200)});
+            if(!response.ok) throw new Error();
+            const health=await response.json();
+            const now=bootId(health.bootId);
+            if(before&&now&&before!==now) return true;
+            message("Hodiny odpovídají. Čekám na potvrzení nového startu…","busy");
+        } catch {message("Hodiny jsou odpojené. Čekám na návrat…","busy");}
+        await delay(500);
+    }
+    return false;
+}
+id("restart").addEventListener("click",async()=>{
+    if(busy||!active||!confirm("Opravdu restartovat hodiny?")) return;
+    setBusy(true);message("Restartuji hodiny…","busy");
+    try {
+        if(demo) {
+            await delay(400);connection("Ukázka · odpojeno","error");
+            message("Ukázka · hodiny jsou odpojené.","busy");
+            await delay(800);simulatedService=false;
+            await loadSettings();connection("Ukázka","demo");
+            message("Ukázka · hodiny jsou znovu připojené.","ok");
+        } else {
+            let before=null;
+            try {
+                const health=await request("/debug");
+                before=bootId(health.bootId);
+            } catch(error) {
+                if(!active) throw error;
+            }
+            try {
+                const result=await request("/api/restart",new URLSearchParams({confirm:"1"}));
+                if(result.ok!==true) throw new ApiError("Hodiny nepotvrdily požadavek.");
+                before=bootId(result.bootId)||before;
+            } catch(error) {if(error instanceof ApiError) throw error;}
+            endSession();
+            connection("Restartuje se","busy");
+            const reconnected=await waitRestart(before);
+            connection(reconnected?"Připojeno · spárujte":"Návrat nepotvrzen",reconnected?"ok":"error");
+            message(reconnected?"Hodiny se znovu připojily a potvrdily nový start. Znovu je spárujte.":"Nový start hodin se nepodařilo potvrdit. Zkontrolujte jejich dostupnost.",reconnected?"ok":"error");
+        }
+    } catch(error) {message(error.message||"Restart se nezdařil.","error");}
+    finally {setBusy(false);}
+});
+// Additional administration groups have independent loading and revision state.
+const alertForm=id("alerts-form");
+let alertsLoaded=false, alertsRevision=0, alertsStorage="", audioEnabled=false, timeLoaded=false, timeRevision=0;
+let wifiLoaded=false, wifiRecovery=false, wifiCanOpen=false, wifiAttemptLocked=false, clockRefreshPending=false;
+const days=["Po","Út","St","Čt","Pá","So","Ne"];
+const daysFull=["Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota","Neděle"];
+for(let n=1;n<=3;n++) {
+    const alarm=document.createElement("fieldset");
+    alarm.className="alarm-card";
+    alarm.innerHTML='<legend>Budík '+n+'</legend><div class="fields">'+
+        '<label class="field">Režim<select name="mode'+n+'"><option value="0">Vypnuto</option><option value="1">Opakovaný</option><option value="2">Jednorázový</option></select></label>'+
+        '<label class="field">Čas<input type="time" name="minute'+n+'" required></label>'+
+        '<div class="wide"><small>Dny opakovaného budíku</small><div class="day-grid" id="alarm'+n+'-days"></div></div>'+
+        '<label class="field">Číslo zvuku<input type="number" name="sound'+n+'" min="0" max="255" step="1" required><small>0 = bez zvuku.</small></label>'+
+        '<label class="field">Hlasitost<input type="number" name="volume'+n+'" min="0" max="30" step="1" required></label>'+
+        '<small class="wide" id="alarm'+n+'-state"></small></div>';
+    id("alarms").append(alarm);
+    const dayRow=id("alarm"+n+"-days");
+    for(let d=0;d<7;d++) {
+        const label=document.createElement("label");
+        label.className="day-chip";
+        const box=document.createElement("input"), caption=document.createElement("span");
+        box.type="checkbox";
+        box.id="alarm"+n+"-day"+d;
+        box.setAttribute("aria-label",daysFull[d]+" · budík "+n);
+        caption.textContent=days[d];
+        label.append(box,caption);dayRow.append(label);
+    }
+}
+const signalIntervals=[0,5,10,15,30,60];
+addOptions(id("signal-interval"),signalIntervals,n=>n===0?"Vypnuto":n===60?"Každou hodinu":"Každých "+n+" minut");
+for(let n=0;n<8;n++) {
+    const swatch=document.createElement("div");
+    swatch.className="swatch";
+    swatch.innerHTML='<label class="field">Barva '+(n+1)+'<input type="color" id="led'+n+'-picker" value="#000000"></label>'+
+        '<label class="field"><small>HEX</small><input type="text" class="hex" id="led'+n+'" name="led'+n+'" maxlength="7" pattern="#[0-9A-Fa-f]{6}" value="#000000" aria-label="HEX barvy '+(n+1)+'" required></label>';
+    id("palette").append(swatch);
+    const hex=id("led"+n),picker=id("led"+n+"-picker");
+    picker.addEventListener("input",()=>hex.value=picker.value.toUpperCase());
+    hex.addEventListener("input",()=>{if(/^#[0-9a-f]{6}$/i.test(hex.value)) picker.value=hex.value.toLowerCase();});
+}
+
+function bounded(value,min,max) {
+    return Number.isInteger(value)&&value>=min&&value<=max;
+}
+function alertNumber(name) {
+    const control=alertForm.elements.namedItem(name);
+    return control.value===""?NaN:Number(control.value);
+}
+function alertMinute(value) {
+    const [hour,minute]=value.split(":").map(Number);
+    return hour*60+minute;
+}
+function readAlerts() {
+    const values={};
+    for(let n=1;n<=3;n++) {
+        values["mode"+n]=alertNumber("mode"+n);
+        values["minute"+n]=alertMinute(alertForm.elements.namedItem("minute"+n).value);
+        let mask=0;
+        for(let d=0;d<7;d++) if(id("alarm"+n+"-day"+d).checked) mask|=1<<d;
+        values["days"+n]=mask;
+        values["sound"+n]=alertNumber("sound"+n);
+        values["volume"+n]=alertNumber("volume"+n);
+    }
+    for(const name of ["interval","signalSound","signalVolume"]) values[name]=alertNumber(name);
+    values.speakHour=alertForm.elements.namedItem("speakHour").checked;
+    for(let n=0;n<8;n++) values["led"+n]=id("led"+n).value.toLowerCase();
+    return validateAlerts(values);
+}
+function validateAlerts(values) {
+    for(let n=1;n<=3;n++) {
+        if(!bounded(values["mode"+n],0,2)||!bounded(values["minute"+n],0,1439)||
+           !bounded(values["days"+n],0,127)||!bounded(values["sound"+n],0,255)||
+           !bounded(values["volume"+n],0,30)) throw new Error("Neplatné nastavení budíku "+n+".");
+        if(values["mode"+n]===1&&values["days"+n]===0) throw new Error("Zvolte alespoň jeden den pro opakovaný budík "+n+".");
+    }
+    if(!signalIntervals.includes(values.interval)||!bounded(values.signalSound,0,255)||!bounded(values.signalVolume,0,30)||typeof values.speakHour!=="boolean")
+        throw new Error("Neplatné nastavení pravidelného signálu.");
+    for(let n=0;n<8;n++) if(typeof values["led"+n]!=="string"||!/^#[0-9a-f]{6}$/i.test(values["led"+n]))
+        throw new Error("Neplatná barva LED "+(n+1)+".");
+    return values;
+}
+let simulatedAlerts={revision:1,storage:"ram",consumed:0,audioEnabled:false,ledEnabled:false,interval:0,signalSound:0,signalVolume:0,speakHour:false};
+for(let n=1;n<=3;n++) Object.assign(simulatedAlerts,{["mode"+n]:0,["minute"+n]:420,["days"+n]:127,["sound"+n]:0,["volume"+n]:10});
+for(let n=0;n<8;n++) simulatedAlerts["led"+n]=["#ffac54","#e46f40","#ba7dee","#447ce0","#50d2e0","#5bcb9d","#f0e2b2","#000000"][n];
+
+function displayAlerts(data) {
+    validateAlerts(data);
+    if(!bounded(data.revision,0,0xffffffff)||!bounded(data.consumed,0,7)||!["ram","flash","blocked"].includes(data.storage))
+        throw new Error("Neznámý stav konfigurace budíků.");
+    alertsRevision=data.revision;
+    alertsStorage=data.storage;
+    showStorage("alerts",alertsStorage);
+    audioEnabled=data.audioEnabled===true;
+    id("audio-output").textContent=audioEnabled?"Zvukový výstup povolen":"Zvukový výstup vypnutý";
+    id("audio-stop").hidden=!audioEnabled;
+    id("led-output").textContent=data.ledEnabled===true?"Výstup LED povolen":"Výstup LED vypnutý";
+    for(let n=1;n<=3;n++) {
+        for(const name of ["mode","sound","volume"]) alertForm.elements.namedItem(name+n).value=data[name+n];
+        alertForm.elements.namedItem("minute"+n).value=timeString(data["minute"+n]);
+        for(let d=0;d<7;d++) id("alarm"+n+"-day"+d).checked=!!(data["days"+n]&(1<<d));
+        id("alarm"+n+"-state").textContent=data.consumed&(1<<(n-1))?"Jednorázový budík již proběhl.":"";
+    }
+    for(const name of ["interval","signalSound","signalVolume"]) alertForm.elements.namedItem(name).value=data[name];
+    alertForm.elements.namedItem("speakHour").checked=data.speakHour;
+    for(let n=0;n<8;n++) {
+        id("led"+n).value=data["led"+n].toUpperCase();
+        id("led"+n+"-picker").value=data["led"+n].toLowerCase();
+    }
+    alertsLoaded=true;
+    id("alerts-storage").textContent=demo?"Ukázka · změny v paměti stránky":storageInfo[alertsStorage][0]+". "+storageInfo[alertsStorage][1];
+    id("alerts-status").textContent="";
+}
+async function loadAlerts() {
+    try {
+        const data=demo?simulatedAlerts:await request("/api/alerts");
+        displayAlerts(data);
+        return data;
+    } catch(error) {
+        alertsLoaded=false;audioEnabled=false;id("audio-stop").hidden=true;
+        showStorage("alerts","unknown");
+        id("audio-output").textContent=id("led-output").textContent="Stav nedostupný";
+        id("alerts-status").textContent=error.message||"Budíky se nepodařilo načíst.";
+        return null;
+    } finally {applyAuxAvailability();}
+}
+alertForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(busy||!active||!alertsLoaded||alertsStorage==="blocked")return;
+    try {
+        const values=readAlerts();
+        setBusy(true);message("Ukládám budíky a barvy…","busy");
+        if(demo) {
+            for(let n=1;n<=3;n++) if(values["mode"+n]!==simulatedAlerts["mode"+n]||values["minute"+n]!==simulatedAlerts["minute"+n])
+                simulatedAlerts.consumed&=~(1<<(n-1));
+            simulatedAlerts={...simulatedAlerts,...values,revision:simulatedAlerts.revision+1};
+        } else {
+            const params=new URLSearchParams({revision:String(alertsRevision)});
+            for(const [key,value] of Object.entries(values)) params.set(key,typeof value==="boolean"?(value?"1":"0"):String(value));
+            await post("/api/alerts",params);
+        }
+        const loaded=await loadAlerts();
+        if(!loaded)message("Zápis potvrzen, hodnoty se nepodařilo znovu načíst.","error");
+        else if(!sameValues(values,loaded))message("Server potvrdil zápis budíků, ale následná kontrola vrátila jiné hodnoty.","error");
+        else if(alertsStorage==="blocked")message("Úložiště budíků je blokované. Trvalé uložení nelze potvrdit.","error");
+        else message((demo?"Ukázka · ":"")+"Budíky a barvy uloženy a znovu načteny. "+(alertsStorage==="flash"?"Trvalá paměť flash.":"Dočasná paměť RAM."),"ok");
+    } catch(error) {
+        if(error.code==="storage"&&active)await loadAlerts();
+        message(error.message||"Uložení budíků selhalo.","error");
+    }
+    finally {setBusy(false);}
+});
+
+function localString(date) {
+    const pad=n=>String(n).padStart(2,"0");
+    return String(date.getFullYear())+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate())+"T"+
+        pad(date.getHours())+":"+pad(date.getMinutes())+":"+pad(date.getSeconds());
+}
+let simulatedClockBase=Date.now(), simulatedClockAt=Date.now(), simulatedClockSource="RTC";
+let rtcMetadata=null;
+const rtcBasisLabels={unknown:"Neurčena",utc:"UTC",local:"Místní čas (SV1.2)"};
+const rtcEvidenceLabels={
+    unknown:"Neznámý",reference:"Porovnáno s referenčním časem",manual:"Potvrzeno uživatelem",
+    legacy:"Podklad z původního firmwaru",conflict:"Rozpor s referenčním časem",pending:"Nedokončený zápis"
+};
+function offsetText(offset) {
+    if(offset===null)return "Neznámý";
+    const sign=offset<0?"−":"+", minutes=Math.abs(offset);
+    return "UTC"+sign+String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0")+" ("+offset+" min)";
+}
+function unavailableRtc() {
+    rtcMetadata=null;
+    for(const name of ["rtc-raw","rtc-valid","rtc-basis","rtc-evidence","rtc-offset"])id(name).textContent="—";
+    id("rtc-note").textContent="Diagnostika RTC není dostupná. Interpretaci nelze určit ani změnit.";
+    id("rtc-note").dataset.state="warning";
+    id("rtc-basis-select").value="unknown";
+}
+function displayRtc(data) {
+    if(!Object.hasOwn(rtcBasisLabels,data.rtcBasis)||!Object.hasOwn(rtcEvidenceLabels,data.rtcEvidence)||
+       typeof data.rtcValid!=="boolean"||typeof data.rtcRaw!=="string"||
+       (data.rtcRaw!==""&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(data.rtcRaw))||
+       (data.rtcValid&&data.rtcRaw==="")||
+       !(data.rtcOffsetMinutes===null||bounded(data.rtcOffsetMinutes,-1440,1440))) {
+        unavailableRtc();return;
+    }
+    const previous=rtcMetadata;
+    rtcMetadata={basis:data.rtcBasis,valid:data.rtcValid,evidence:data.rtcEvidence,raw:data.rtcRaw,offset:data.rtcOffsetMinutes};
+    if(!previous||previous.basis!==rtcMetadata.basis)id("rtc-basis-select").value=rtcMetadata.basis;
+    id("rtc-raw").textContent=data.rtcRaw?data.rtcRaw.replace("T"," "):"Nedostupný";
+    id("rtc-valid").textContent=data.rtcValid?"Platné čtení registrů":"Neplatné nebo nedostupné čtení";
+    id("rtc-basis").textContent=rtcBasisLabels[data.rtcBasis];
+    id("rtc-evidence").textContent=rtcEvidenceLabels[data.rtcEvidence];
+    id("rtc-offset").textContent=offsetText(data.rtcOffsetMinutes);
+    let note="Interpretace RTC je známá. Při místním základu se skutečný čas odvozuje pomocí uloženého fixního posunu.",warning=false;
+    if(data.rtcEvidence==="pending") {
+        note="Předchozí zápis RTC nebyl dokončený. Obsahu RTC zatím nelze důvěřovat.";warning=true;
+    } else if(data.rtcEvidence==="conflict") {
+        note="Obsah RTC je v rozporu s referenčním časem. Ověřte surový čas a případně potvrďte jeho interpretaci.";warning=true;
+    } else if(!data.rtcValid) {
+        note="Registry RTC nejsou nyní platné. Čas hodin může pocházet z jiného zdroje.";warning=true;
+    } else if(data.rtcBasis==="unknown") {
+        note="Čtení registrů je platné, ale časový základ zatím nebyl určen. Počkejte na jednoznačné NTP nebo ručně potvrďte správnou interpretaci.";warning=true;
+    } else if(data.rtcBasis==="local"&&data.rtcOffsetMinutes===null) {
+        note="Místní čas RTC nemá známý fixní posun. Pro jeho určení vyčkejte na referenční čas nebo zvolte ruční interpretaci.";warning=true;
+    }
+    id("rtc-note").textContent=note;
+    id("rtc-note").dataset.state=warning?"warning":"ok";
+}
+function demoTime() {
+    const local=localString(new Date(simulatedClockBase+Date.now()-simulatedClockAt));
+    return {local,source:simulatedClockSource,revision:simulated.revision,rtcBasis:"local",rtcValid:true,
+        rtcEvidence:"legacy",rtcRaw:local,rtcOffsetMinutes:-new Date().getTimezoneOffset()};
+}
+function localValue(value) {
+    const stamp=value.length===16?value+":00":value;
+    if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(stamp)) throw new Error("Zadejte platné datum a čas.");
+    return stamp;
+}
+function displayTime(data) {
+    if(typeof data.local!=="string"||(data.local!==""&&localValue(data.local)!==data.local)||
+       !["","RTC","NTP","manual"].includes(data.source)||!bounded(data.revision,0,0xffffffff))
+        throw new Error("Neznámý stav času.");
+    if(data.revision!==revision) throw new Error("Nastavení se změnilo. Obnovte stránku a zkontrolujte časové pásmo.");
+    timeRevision=data.revision;
+    timeLoaded=true;
+    if(data.local) {
+        const [date,clock]=data.local.split("T");
+        const [y,m,d]=date.split("-");
+        id("device-time").textContent=clock;
+        id("device-date").textContent=Number(d)+". "+Number(m)+". "+y;
+        if(!id("manual-local").value) id("manual-local").value=data.local;
+    } else {
+        id("device-time").textContent="—:—:—";id("device-date").textContent="Čas hodin není platný";
+    }
+    id("device-time-source").textContent=data.source==="manual"?"Ruční":data.source||"—";
+    displayRtc(data);
+    id("time-status").textContent="";
+}
+async function loadTime() {
+    if(clockRefreshPending||!active)return;
+    clockRefreshPending=true;
+    try {displayTime(demo?demoTime():await request("/api/time"));}
+    catch(error) {
+        timeLoaded=false;unavailableRtc();
+        id("device-time").textContent="—:—:—";
+        id("device-date").textContent="Čas nedostupný";
+        id("device-time-source").textContent="—";
+        id("time-status").textContent=error.message||"Čas se nepodařilo načíst.";
+    } finally {clockRefreshPending=false;applyAuxAvailability();}
+}
+id("rtc-basis-select").addEventListener("change",applyAuxAvailability);
+id("rtc-basis-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const basis=id("rtc-basis-select").value;
+    if(busy||!active||!timeLoaded||!rtcMetadata||storage!=="flash"||demo||
+        !Object.hasOwn(rtcBasisLabels,basis)||(!rtcMetadata.valid&&basis!=="unknown"))return;
+    const prompt=basis==="unknown"?"Přestat důvěřovat RTC do dalšího jednoznačného určení času?":"Potvrdit interpretaci RTC jako "+rtcBasisLabels[basis]+"? Změní se pouze uložený podklad pro čtení RTC.";
+    if(!confirm(prompt))return;
+    setBusy(true);message("Ukládám interpretaci RTC…","busy");
+    try {
+        await post("/api/rtc",new URLSearchParams({basis,revision:String(timeRevision),confirm:"1"}));
+        await loadSettings();await loadTime();
+        if(rtcMetadata?.basis===basis)message("Interpretace RTC uložena a znovu načtena. Registry RTC zůstaly beze změny.","ok");
+        else message("Požadavek byl potvrzen, ale následné čtení nepotvrdilo vybranou interpretaci.","error");
+    } catch(error) {
+        if(error.code==="storage"&&active)try{await loadSettings();await loadTime();}catch{}
+        message(error.message||"Určení interpretace RTC selhalo.","error");
+    } finally {setBusy(false);}
+});
+id("from-computer").addEventListener("click",()=>id("manual-local").value=localString(new Date()));
+id("time-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(busy||!active||!timeLoaded||storage==="blocked")return;
+    try {
+        const local=localValue(id("manual-local").value);
+        const writeRtc=storage==="flash"&&id("write-rtc").checked;
+        if(!confirm("Nastavit místní čas a vypnout NTP? Formulář hlavního nastavení se znovu načte.")) return;
+        setBusy(true);message("Nastavuji místní čas…","busy");
+        if(demo) {
+            // Demo interprets the value as the browser's wall clock only.
+            const parsed=new Date(local).getTime();
+            if(!Number.isFinite(parsed)) throw new Error("Neplatné datum nebo čas.");
+            simulatedClockBase=parsed;simulatedClockAt=Date.now();simulatedClockSource="manual";
+            simulated.ntpEnabled=false;simulated.revision++;
+        } else await post("/api/time",new URLSearchParams({local,writeRtc:writeRtc?"1":"0",confirm:"1",revision:String(timeRevision)}));
+        await loadSettings();
+        await loadTime();
+        id("write-rtc").checked=false;
+        message((demo?"Ukázka · ":"")+"Místní čas nastaven, NTP vypnuto.","ok");
+    } catch(error) {
+        if(error.code==="rtc"||error.code==="rtcStorage") {
+            try {await loadSettings();await loadTime();} catch {}
+        }
+        message(error.message||"Nastavení času selhalo.","error");
+    } finally {setBusy(false);}
+});
+function refreshDeviceClock() { if(active&&!busy&&firmwareState?.state!=="arduino"&&!firmwareVerifying) loadTime(); }
+
+let simulatedWifi={connected:true,ssid:"Domácí Wi-Fi",ip:"192.0.2.49",rssi:-53,recovery:true,canEdit:true,
+    apName:"IN12-DEMO",apIp:"192.168.4.1",secondsLeft:300,state:"idle",scan:"idle",networks:[]};
+const wifiStates={idle:"Připraveno",trying:"Probíhá zkouška připojení…",connected:"Připojení se podařilo.",failed:"Připojení se nepodařilo.",saved:"Připojeno a profil uložen.",saveFailed:"Připojeno, profil se nepodařilo uložit.",restoreFailed:"Zkouška selhala a původní připojení se nepodařilo obnovit."};
+function displayWifi(data) {
+    if(typeof data.connected!=="boolean"||typeof data.recovery!=="boolean"||
+       !Object.hasOwn(wifiStates,data.state)||!Array.isArray(data.networks)||
+       !["idle","running","done","failed"].includes(data.scan))throw new Error("Neznámý stav Wi-Fi.");
+    wifiLoaded=true;wifiRecovery=data.recovery&&data.canEdit===true;
+    wifiCanOpen=data.connected&&!data.recovery;
+    id("wifi-open-note").textContent=data.recovery?"Přístupový bod už běží. Připojte se přímo k němu.":wifiCanOpen?"Po otevření AP skončí stávající relace správce.":"Přístupový bod nelze nyní otevřít z webu.";
+    wifiAttemptLocked=["trying","connected","saved","saveFailed"].includes(data.state)||Number(data.secondsLeft)<25;
+    id("wifi-current").textContent=data.connected?String(data.ssid||"—"):"Odpojeno";
+    id("wifi-ip").textContent=data.connected?String(data.ip||"—"):"—";
+    id("wifi-rssi").textContent=data.connected&&Number.isFinite(data.rssi)?data.rssi+" dBm":"—";
+    id("wifi-recovery").hidden=!wifiRecovery;
+    id("wifi-instructions").hidden=wifiRecovery;
+    id("wifi-status").textContent=wifiStates[data.state];
+    if(["connected","saved","saveFailed"].includes(data.state)) id("wifi-status").textContent+=" · Pro další změnu nejprve ukončete přístupový bod.";
+    if(data.scan==="running") id("wifi-status").textContent+=" · Probíhá vyhledávání sítí.";
+    if(data.scan==="failed") id("wifi-status").textContent+=" · Vyhledávání se nezdařilo.";
+    id("wifi-recovery-info").textContent=(demo?"Ukázka · ":"")+"Přístupový bod "+String(data.apName||"—")+
+        " · "+String(data.apIp||"—")+" · Zbývající čas: "+Math.max(0,Number(data.secondsLeft)||0)+" s";
+    const list=id("wifi-networks");
+    list.replaceChildren();
+    for(const network of data.networks.slice(0,50)) {
+        if(!network||typeof network.ssid!=="string"||!network.ssid||new TextEncoder().encode(network.ssid).length>32) continue;
+        const button=document.createElement("button");
+        button.type="button";button.dataset.network="1";button.dataset.secure=String(network.secure===true);
+        button.textContent=network.ssid+(Number.isFinite(network.rssi)?" · "+network.rssi+" dBm":"")+
+            (network.secure===true?"":" · nezabezpečená");
+        button.disabled=busy||network.secure!==true;
+        button.addEventListener("click",()=>{id("wifi-ssid").value=network.ssid;id("wifi-password").focus();});
+        list.append(button);
+    }
+    list.hidden=!list.children.length;
+    return data;
+}
+async function loadWifi() {
+    try {return displayWifi(demo?simulatedWifi:await request("/api/wifi"));}
+    catch(error) {
+        wifiLoaded=false;wifiRecovery=false;wifiCanOpen=false;
+        id("wifi-open-note").textContent="Stav Wi-Fi nelze ověřit.";
+        id("wifi-current").textContent="Stav nedostupný";id("wifi-ip").textContent="—";id("wifi-rssi").textContent="—";
+        id("wifi-recovery").hidden=true;id("wifi-instructions").hidden=false;
+        id("wifi-status").textContent=error.message||"Síť se nepodařilo načíst.";
+        return null;
+    } finally {applyAuxAvailability();}
+}
+async function waitWifi(kind,remember=false) {
+    const deadline=Date.now()+(kind==="scan"?12000:28000);
+    while(Date.now()<deadline) {
+        const data=await loadWifi();
+        if(!data) {
+            if(!active) throw new Error("Přístup k hodinám vypršel.");
+        } else if(kind==="scan"&&["done","failed"].includes(data.scan)) return data;
+        else if(kind==="connect"&&(["failed","saved","saveFailed","restoreFailed"].includes(data.state)||(!remember&&data.state==="connected"))) return data;
+        await delay(700);
+    }
+    throw new Error(kind==="scan"?"Výsledek vyhledávání se nepodařilo potvrdit.":"Výsledek připojení se nepodařilo potvrdit. Znovu načtěte stav.");
+}
+id("wifi-scan").addEventListener("click",async()=>{
+    if(busy||!active||!wifiRecovery||wifiAttemptLocked)return;
+    setBusy(true);message("Vyhledávám Wi-Fi sítě…","busy");
+    try {
+        let data;
+        if(demo) {
+            simulatedWifi.scan="running";await loadWifi();await delay(400);
+            simulatedWifi.scan="done";simulatedWifi.networks=[{ssid:"Domácí Wi-Fi",rssi:-53,secure:true},{ssid:"Dílna",rssi:-66,secure:true},{ssid:"Hosté",rssi:-78,secure:false}];
+            data=await loadWifi();
+        } else {
+            await post("/api/wifi/scan",new URLSearchParams());
+            data=await waitWifi("scan");
+        }
+        message(data&&data.scan==="done"?"Vyhledávání dokončeno.":"Vyhledávání se nezdařilo.",data&&data.scan==="done"?"ok":"error");
+    } catch(error) {message(error.message||"Vyhledávání selhalo.","error");}
+    finally {setBusy(false);}
+});
+id("wifi-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(busy||!active||!wifiRecovery||wifiAttemptLocked)return;
+    const ssid=id("wifi-ssid").value,password=id("wifi-password").value,remember=id("wifi-remember").checked;
+    const bytes=new TextEncoder().encode(ssid).length;
+    if(bytes<1||bytes>32||/[\x00-\x1f\x7f]/.test(ssid)) {message("SSID musí mít 1–32 bajtů bez řídicích znaků.","error");return;}
+    if(!/^[ -~]{8,63}$/.test(password)) {message("Heslo WPA2 musí mít 8–63 znaků ASCII.","error");return;}
+    if(!confirm(remember?"Zkusit připojení a po úspěchu uložit Wi-Fi profil do flash?":"Zkusit připojení bez uložení Wi-Fi profilu?"))return;
+    setBusy(true);message("Zkouším připojení k síti…","busy");
+    id("wifi-password").value="";
+    try {
+        let data;
+        if(demo) {
+            simulatedWifi.state="trying";await loadWifi();await delay(500);
+            simulatedWifi.connected=true;simulatedWifi.ssid=ssid;simulatedWifi.state=remember?"saved":"connected";
+            data=await loadWifi();
+        } else {
+            await post("/api/wifi",new URLSearchParams({ssid,password,remember:remember?"1":"0",confirm:"1"}));
+            data=await waitWifi("connect",remember);
+        }
+        message(data?wifiStates[data.state]:"Výsledek připojení nedostupný.",data&&["saved","connected"].includes(data.state)?"ok":"error");
+    } catch(error) {message(error.message||"Připojení selhalo.","error");}
+    finally {id("wifi-password").value="";id("wifi-remember").checked=false;setBusy(false);}
+});
+id("wifi-open").addEventListener("click",async()=>{
+    if(busy||!active||!wifiCanOpen||!confirm("Otevřít dočasný přístupový bod a ukončit stávající relaci správce?"))return;
+    setBusy(true);message("Otevírám přístupový bod…","busy");
+    try {
+        if(demo) {
+            simulatedWifi={...simulatedWifi,recovery:true,canEdit:true,secondsLeft:300,state:"idle",scan:"idle",networks:[]};
+            await loadWifi();
+            message("Ukázka · přístupový bod otevřen.","ok");
+        } else {
+            await post("/api/wifi/open",new URLSearchParams({confirm:"1"}));
+            endSession();
+            message("Přístupový bod otevřen. Na hodinách přečtěte heslo sítě IN12-xxxxxx, připojte se k ní, otevřete http://192.168.4.1/settings.html a znovu se spárujte.","ok");
+        }
+    } catch(error) {message(error.message||"Otevření přístupového bodu nebylo potvrzeno.","error");}
+    finally {setBusy(false);}
+});
+id("wifi-close").addEventListener("click",async()=>{
+    if(busy||!active||!wifiRecovery||!confirm("Ukončit dočasný přístupový bod? Spojení s administrací může skončit."))return;
+    setBusy(true);
+    try {
+        if(demo) {simulatedWifi.recovery=false;simulatedWifi.canEdit=false;await loadWifi();}
+        else {await post("/api/wifi/close",new URLSearchParams());wifiRecovery=false;id("wifi-recovery").hidden=true;id("wifi-instructions").hidden=false;endSession();}
+        message((demo?"Ukázka · ":"")+"Přístupový bod ukončen.","ok");
+    } catch(error) {message(error.message||"Ukončení přístupového bodu nebylo potvrzeno.","error");}
+    finally {id("wifi-password").value="";setBusy(false);}
+});
+
+function applyAuxAvailability() {
+    applyFirmwareAvailability();
+    id("audio-stop").disabled=busy||!alertsLoaded||!audioEnabled;
+    id("wifi-open").disabled=busy||!wifiLoaded||!wifiCanOpen;
+    id("import-apply").disabled=busy||storage==="blocked";
+    for(const control of form.querySelectorAll("input,select")) control.disabled=busy||storage==="blocked";
+    for(const control of alertForm.querySelectorAll("input,select")) control.disabled=busy||!alertsLoaded||alertsStorage==="blocked";
+    id("alerts-save").disabled=busy||!alertsLoaded||alertsStorage==="blocked";
+    for(const control of id("time-form").querySelectorAll("input,button")) control.disabled=busy||!timeLoaded;
+    id("time-save").disabled=busy||!timeLoaded||storage==="blocked";
+    id("write-rtc").disabled=busy||!timeLoaded||storage!=="flash";
+    const rtcSelect=id("rtc-basis-select");
+    rtcSelect.disabled=busy||!timeLoaded||!rtcMetadata||storage!=="flash"||demo;
+    for(const option of rtcSelect.options) option.disabled=option.value!=="unknown"&&!rtcMetadata?.valid;
+    id("rtc-basis-save").disabled=rtcSelect.disabled||(!rtcMetadata?.valid&&rtcSelect.value!=="unknown");
+    for(const control of id("wifi-form").querySelectorAll("input,button"))
+        control.disabled=busy||!wifiLoaded||!wifiRecovery||(wifiAttemptLocked&&control.id!=="wifi-close")||control.dataset.secure==="false";
+}
+async function loadAuxiliary() {
+    await loadFirmware();
+    if(active&&firmwareState?.state!=="arduino") {
+        await loadTime();
+        if(active)await loadAlerts();
+        if(active)await loadWifi();
+    }
+    applyAuxAvailability();
+}
+for(const [button,load] of [["time-reload",loadTime],["alerts-reload",loadAlerts],["wifi-reload",loadWifi]]) {
+    id(button).addEventListener("click",async()=>{
+        if(busy||!active)return;
+        setBusy(true);
+        try {await load();} finally {setBusy(false);}
+    });
+}
+// Local image verification works over plain HTTP, including offline use.
+const firmwareMarker="IN12-HV1.0-LOCAL-I1-LAB-4M1M";
+const rollbackSha="0fd3e2eb24ff50f9ab94d9d61802823ef9aff06920af9273992b4db982358415";
+const rollbackBytes=495920, firmwareMax=1044464;
+const shaConstants=new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+function sha256(bytes) {
+    const length=bytes.length, padded=new Uint8Array(Math.ceil((length+9)/64)*64);
+    padded.set(bytes);padded[length]=0x80;
+    const data=new DataView(padded.buffer), bits=length*8;
+    data.setUint32(padded.length-8,Math.floor(bits/0x100000000));
+    data.setUint32(padded.length-4,bits>>>0);
+    const hash=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    const w=new Uint32Array(64),ror=(x,n)=>(x>>>n)|(x<<(32-n));
+    for(let offset=0;offset<padded.length;offset+=64) {
+        for(let i=0;i<16;i++)w[i]=data.getUint32(offset+i*4);
+        for(let i=16;i<64;i++){
+            const x=w[i-15],y=w[i-2];
+            const s0=ror(x,7)^ror(x,18)^(x>>>3),s1=ror(y,17)^ror(y,19)^(y>>>10);
+            w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+        }
+        let [a,b,c,d,e,f,g,h]=hash;
+        for(let i=0;i<64;i++){
+            const s1=ror(e,6)^ror(e,11)^ror(e,25),ch=(e&f)^(~e&g);
+            const t1=(h+s1+ch+shaConstants[i]+w[i])>>>0;
+            const s0=ror(a,2)^ror(a,13)^ror(a,22),maj=(a&b)^(a&c)^(b&c);
+            const t2=(s0+maj)>>>0;
+            h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+        }
+        const round=[a,b,c,d,e,f,g,h];
+        for(let i=0;i<8;i++)hash[i]=(hash[i]+round[i])>>>0;
+    }
+    return Array.from(hash,n=>n.toString(16).padStart(8,"0")).join("");
+}
+function containsMarker(bytes) {
+    const marker=new TextEncoder().encode(firmwareMarker);
+    for(let i=0;i<=bytes.length-marker.length;i++){
+        let j=0;
+        while(j<marker.length&&bytes[i+j]===marker[j])j++;
+        if(j===marker.length)return true;
+    }
+    return false;
+}
+function inspectFirmware(bytes,target,sha=sha256(bytes)) {
+    if(target!=="sv12"&&target!=="lab")throw new Error("Vyberte cílový firmware.");
+    if(bytes.length<4||bytes.length>firmwareMax)throw new Error("Velikost souboru je mimo povolený rozsah.");
+    if(target==="sv12") {
+        if(bytes.length!==rollbackBytes||sha!==rollbackSha)throw new Error("Návrat SV1.2 vyžaduje přesný původní obraz s ověřeným SHA-256.");
+    } else if(bytes[0]!==0xe9||!containsMarker(bytes))throw new Error("Soubor nemá hlavičku ESP8266 nebo označení lokálního firmwaru IN-12 HV1.0.");
+    return sha;
+}
+
+let firmwareState=null, firmwareSelected=null, firmwareSelection=0, firmwareReading=false, firmwareChecking=false;
+let arduinoPassword="", arduinoExpected=null, firmwareVerifying=false;
+function resetFirmwareChecks() {
+    id("firmware-backup").checked=false;
+    id("firmware-power").checked=false;
+}
+function clearFirmwareSession() {
+    firmwareState=null;firmwareSelected=null;firmwareSelection++;
+    firmwareReading=false;arduinoPassword="";arduinoExpected=null;
+    id("firmware-file").value="";id("firmware-target").value="";
+    id("firmware-sha").textContent=id("firmware-file-size").textContent="—";
+    id("firmware-check").textContent="Nejdříve vyberte cíl a soubor .bin.";
+    id("firmware-rollback-note").hidden=true;
+    id("arduino-password").textContent="—";id("arduino-panel").hidden=true;
+    resetFirmwareChecks();
+}
+function firmwareCanSend() {
+    const file=id("firmware-file").files[0];
+    return !demo&&active&&!busy&&!firmwareReading&&!firmwareChecking&&firmwareState&&firmwareState.ready&&
+        firmwareState.state==="idle"&&firmwareState.flashBytes===4194304&&firmwareSelected&&
+        firmwareSelected.file===file&&firmwareSelected.target===id("firmware-target").value&&
+        file.size<=Math.min(firmwareState.freeBytes,firmwareMax)&&
+        id("firmware-backup").checked&&id("firmware-power").checked;
+}
+function applyFirmwareAvailability() {
+    id("firmware-upload").disabled=!firmwareCanSend();
+    id("arduino-open").disabled=!firmwareCanSend();
+    id("arduino-close").disabled=busy||!firmwareState||firmwareState.state!=="arduino"||demo;
+    for(const section of id("admin").children) {
+        if(section.id!=="firmware-config"&&section.getAttribute("role")!=="navigation")
+            section.inert=firmwareState?.state==="arduino";
+    }
+    id("firmware-file").disabled=busy||firmwareVerifying||firmwareState?.state==="arduino";
+    id("firmware-target").disabled=id("firmware-file").disabled;
+    id("firmware-reload").disabled=busy||firmwareChecking;
+}
+async function checkFirmwareSelection() {
+    const serial=++firmwareSelection,target=id("firmware-target").value;
+    const file=id("firmware-file").files[0];
+    firmwareSelected=null;firmwareReading=false;resetFirmwareChecks();
+    id("firmware-rollback-note").hidden=target!=="sv12";
+    id("firmware-sha").textContent="—";
+    id("firmware-file-size").textContent=file?file.size.toLocaleString("cs-CZ")+" B":"—";
+    id("firmware-check").textContent="Nejdříve vyberte cíl a soubor .bin.";
+    applyFirmwareAvailability();
+    if(!file||!target)return;
+    firmwareReading=true;
+    id("firmware-check").textContent="Kontroluji soubor a počítám SHA-256…";
+    applyFirmwareAvailability();
+    try {
+        if(!/\.bin$/i.test(file.name))throw new Error("Vyberte soubor s příponou .bin.");
+        if(file.size<4||file.size>firmwareMax)throw new Error("Velikost souboru je mimo povolený rozsah.");
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        if(serial!==firmwareSelection)return;
+        // Compute and expose the digest even for a rejected target.
+        const digest=sha256(bytes);
+        id("firmware-sha").textContent=digest;
+        inspectFirmware(bytes,target,digest);
+        firmwareSelected={file,target,sha:digest,size:file.size};
+        id("firmware-check").textContent=demo?"Soubor lokálně ověřen. Ukázka nic nenahrává.":firmwareState&&file.size>firmwareState.freeBytes?"Obraz je ověřen, ale na hodinách není dostatek místa.":"Soubor lokálně ověřen. Před odesláním potvrďte zálohu a napájení.";
+    } catch(error) {
+        if(serial===firmwareSelection)id("firmware-check").textContent=error.message||"Kontrola souboru selhala.";
+    } finally {
+        if(serial===firmwareSelection) {firmwareReading=false;applyFirmwareAvailability();}
+    }
+}
+for(const name of ["firmware-target","firmware-file"])id(name).addEventListener("change",checkFirmwareSelection);
+for(const name of ["firmware-backup","firmware-power"])id(name).addEventListener("change",applyFirmwareAvailability);
+
+function displayFirmware(data) {
+    if(typeof data.ready!=="boolean"||!bounded(data.freeBytes,0,0xffffffff)||
+        !bounded(data.flashBytes,0,0xffffffff)||!bootId(data.bootId)||
+        !["idle","arduino","restarting"].includes(data.state)||!bounded(data.secondsLeft,0,0xffffffff))
+        throw new Error("Neznámý stav aktualizace.");
+    firmwareState=data;
+    id("firmware-status").textContent=demo?"Ukázka · místní ověření":data.state==="arduino"?"ArduinoOTA otevřeno":
+        data.state==="restarting"?"Restartuje se":data.ready?"Připraveno":"Aktualizace nedostupná";
+    id("firmware-space").textContent=Math.min(data.freeBytes,firmwareMax).toLocaleString("cs-CZ")+" B";
+    id("firmware-flash").textContent=(data.flashBytes/1048576).toLocaleString("cs-CZ")+" MiB";
+    if(data.state==="arduino") {
+        id("arduino-panel").hidden=false;
+        id("arduino-password").textContent=arduinoPassword||"Heslo není v této relaci dostupné";
+        id("arduino-host").textContent=/^\d{1,3}(?:\.\d{1,3}){3}$/.test(location.hostname)?location.hostname:id("wifi-ip").textContent||location.hostname||"—";
+        id("arduino-left").textContent="Zbývá "+data.secondsLeft+" s";
+    } else {
+        id("arduino-panel").hidden=true;
+        arduinoPassword="";id("arduino-password").textContent="—";
+        if(data.state==="idle")arduinoExpected=null;
+    }
+    applyFirmwareAvailability();
+}
+async function loadFirmware() {
+    if(firmwareChecking||!active)return;
+    firmwareChecking=true;
+    applyFirmwareAvailability();
+    const expected=arduinoExpected;
+    try {
+        const data=demo?{ready:true,freeBytes:firmwareMax,flashBytes:4194304,bootId:"1234abcd",state:"idle",secondsLeft:0}:await request("/api/firmware");
+        if(!active)return;
+        displayFirmware(data);
+        if(expected&&!firmwareVerifying&&(data.state==="restarting"||bootId(data.bootId)!==expected.before)) await verifyFirmwareRestart(expected.target,expected.before,expected.sha,false);
+    } catch(error) {
+        firmwareState=null;
+        id("firmware-status").textContent="Stav nedostupný";
+        if(expected&&!firmwareVerifying) await verifyFirmwareRestart(expected.target,expected.before,expected.sha,true);
+    } finally {firmwareChecking=false;applyFirmwareAvailability();}
+}
+id("firmware-reload").addEventListener("click",()=>{if(!busy&&active)loadFirmware();});
+function isOriginalWeb(html) {
+    // Match the exact ending of the legacy HTML footer, never a title or a
+    // JavaScript string in our own rescue page. No browser parsing/resources.
+    return /<p(?:\s[^>]*)?>\s*(?:[^<]*<a\b[^>]*>[^<]+<\/a>\s*\|\s*)?NixieIN12 HV1\.0 SV1\.2\s*<\/p>\s*<\/div>\s*<\/body>\s*<\/?html>\s*$/i.test(html);
+}
+async function waitFirmwareRestart(target,before,digest) {
+    const deadline=Date.now()+60000;
+    while(Date.now()<deadline) {
+        try {
+            const response=await fetch(target==="sv12"?"/":"/debug",{cache:"no-store",signal:AbortSignal.timeout(1800)});
+            if(response.ok) {
+                if(target==="sv12"&&isOriginalWeb(await response.text()))return "verified";
+                if(target==="lab") {
+                    const state=await response.json(),now=bootId(state.bootId);
+                    if(before&&now&&before!==now&&typeof state.imageSha256==="string"&&/^[0-9a-f]{64}$/.test(state.imageSha256))
+                        return state.imageSha256===digest?"verified":"mismatch";
+                }
+            }
+        } catch { /* Wait for the next observed state; never resend an image. */ }
+        message("Čekám na ověření startu zvoleného firmwaru…","busy");
+        await delay(700);
+    }
+    return "timeout";
+}
+async function verifyFirmwareRestart(target,before,digest,uncertain) {
+    if(firmwareVerifying)return;
+    firmwareVerifying=true;setBusy(true);endSession();
+    connection("Ověřuji start","busy");
+    message(uncertain?"Odpověď se ztratila. Zkusím ověřit start bez opakovaného nahrávání.":"Přenos potvrzen. Čekám na spuštění zvoleného firmwaru…","busy");
+    try {
+        const result=await waitFirmwareRestart(target,before,digest);
+        if(result==="verified") {
+            connection("Připojeno","ok");
+            message(target==="sv12"?"Návrat k SV1.2 potvrzen z původního webu.":"Nový start firmwaru 2.0 potvrzen. Znovu spárujte hodiny.","ok");
+            id("legacy-return").hidden=target!=="sv12";
+        } else if(result==="mismatch") {
+            connection("Neshoda obrazu","error");
+            message("Hodiny potvrdily nový start, ale SHA-256 spuštěného firmwaru nesouhlasí s vybraným souborem. Nahrání se automaticky neopakuje.","error");
+        } else {
+            connection("Návrat nepotvrzen","error");
+            message("Výsledek aktualizace se nepodařilo potvrdit. Nahrání se automaticky neopakuje. Zkontrolujte skutečný stav hodin a jejich připojení.","error");
+        }
+    } finally {firmwareVerifying=false;setBusy(false);}
+}
+async function drainDeviceReads() {
+    const deadline=Date.now()+4500;
+    while((clockRefreshPending||firmwareChecking)&&Date.now()<deadline)await delay(60);
+    if(clockRefreshPending||firmwareChecking)throw new Error("Probíhá jiné čtení z hodin. Přenos nebyl zahájen.");
+}
+function firmwareActionLabel(target) {return target==="sv12"?"návrat k původní SV1.2":"lokální firmware 2.0";}
+id("firmware-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!firmwareCanSend())return;
+    const selected=firmwareSelected,before=bootId(firmwareState.bootId);
+    if(!confirm("Opravdu nahrát "+firmwareActionLabel(selected.target)+"? Záloha je připravená a napájení zůstane připojeno."))return;
+    setBusy(true);message("Připravuji jednorázový přenos firmwaru…","busy");
+    let started=false;
+    try {
+        await drainDeviceReads();
+        const body=new FormData();body.append("firmware",selected.file);
+        started=true;
+        message("Přenáším firmware. Neodpojujte napájení ani nezavírejte stránku.","busy");
+        const response=await request("/api/firmware",body,false,{
+            "X-IN12-Size":String(selected.size),"X-IN12-SHA256":selected.sha,
+            "X-IN12-Target":selected.target,"X-IN12-Confirm":"1"
+        },120000);
+        if(response.ok!==true)throw new Error("Výsledek přenosu je nejasný.");
+        await verifyFirmwareRestart(selected.target,before,selected.sha,false);
+    } catch(error) {
+        if(started&&!(error instanceof ApiError))await verifyFirmwareRestart(selected.target,before,selected.sha,true);
+        else message(error.message||"Nahrání nebylo potvrzeno.","error");
+    } finally {resetFirmwareChecks();setBusy(false);}
+});
+id("arduino-open").addEventListener("click",async()=>{
+    if(!firmwareCanSend())return;
+    const selected=firmwareSelected,before=bootId(firmwareState.bootId);
+    if(!confirm("Otevřít dočasné okno ArduinoOTA pro "+firmwareActionLabel(selected.target)+"? Přenos spusťte samostatně ze stejného počítače."))return;
+    setBusy(true);message("Otevírám dočasné okno ArduinoOTA…","busy");
+    try {
+        await drainDeviceReads();
+        const result=await request("/api/arduino",new URLSearchParams({
+            size:String(selected.size),sha256:selected.sha,target:selected.target,confirm:"1"
+        }));
+        if(result.ok!==true||typeof result.password!=="string"||!result.password||result.password.length>128||
+           result.port!==8266||!bounded(result.secondsLeft,1,120)) throw new Error("Otevření ArduinoOTA nebylo jednoznačně potvrzeno.");
+        arduinoPassword=result.password;
+        arduinoExpected={target:selected.target,before,sha:selected.sha};
+        id("arduino-port").textContent=String(result.port);
+        displayFirmware({...firmwareState,state:"arduino",secondsLeft:result.secondsLeft});
+        message("ArduinoOTA otevřeno. Použijte espota.py ze stejného počítače, zvolený soubor a dočasné heslo.","ok");
+    } catch(error) {
+        arduinoPassword="";
+        message(error.message||"Otevření ArduinoOTA nebylo potvrzeno. Načtěte stav; požadavek se neopakuje.","error");
+        if(active)await loadFirmware();
+    } finally {resetFirmwareChecks();setBusy(false);}
+});
+id("arduino-close").addEventListener("click",async()=>{
+    if(busy||!active||!firmwareState||firmwareState.state!=="arduino"||demo)return;
+    if(!confirm("Zrušit okno ArduinoOTA? Probíhající externí přenos musí být nejprve ukončen."))return;
+    setBusy(true);message("Zavírám ArduinoOTA…","busy");
+    try {
+        await post("/api/arduino/close",new URLSearchParams());
+        arduinoPassword="";arduinoExpected=null;
+        await loadFirmware();
+        message("Okno ArduinoOTA uzavřeno.","ok");
+    } catch(error) {message(error.message||"Uzavření ArduinoOTA nebylo potvrzeno.","error");}
+    finally {setBusy(false);}
+});
+setInterval(()=>{if(active&&!busy&&!firmwareVerifying&&firmwareState?.state==="arduino")loadFirmware();},2500);
+setInterval(refreshDeviceClock,demo?1000:5000);
+if(demo) {
+    loadSettings().then(loadAuxiliary).then(()=>message("Místní ukázka · změny nemají žádný vliv na skutečné hodiny.","ok"));
+} else setActive(false);
+</script>
+</body>
+</html>

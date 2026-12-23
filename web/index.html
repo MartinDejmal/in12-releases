@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IN-12 · Digitronové hodiny</title>
+<style>
+:root {
+    color-scheme: dark;
+    --ink: #e7e5df;
+    --muted: #a7a5a0;
+    --orange: #f0ad72;
+    --line: #383737;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #151719;
+    color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 30%, #272a2b 0, #151719 65%); }
+main { width: min(940px, calc(100% - 32px)); margin: auto; padding: 48px 0 32px; }
+nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+nav a { color: var(--muted); font-size: 13px; padding: 7px 12px; text-decoration: none; border-radius: 6px; }
+nav a[aria-current="page"] { color: var(--orange); background: #3a2a20; }
+nav a:hover { color: var(--ink); }
+nav a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px; }
+.eyebrow { color: var(--orange); font: 600 11px/1.5 ui-monospace, Consolas, monospace; letter-spacing: .15em; margin: 0 0 8px; }
+h1 { margin: 0; font-size: clamp(24px, 5vw, 40px); font-weight: 500; letter-spacing: -.05em; }
+.connection { margin: 0 0 6px; font-size: 13px; white-space: nowrap; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.indicator { width: 7px; height: 7px; border-radius: 50%; background: #88837a; box-shadow: 0 0 0 3px #ffffff08; }
+.connection[data-state="ok"] .indicator { background: #85d0a6; box-shadow: 0 0 8px #85d0a666; }
+.connection[data-state="demo"] .indicator { background: #e8aa73; box-shadow: 0 0 8px #e8aa7366; }
+.connection[data-state="error"] .indicator { background: #e48975; }
+.instrument {
+    position: relative; border-radius: 22px;
+    background: linear-gradient(175deg, #393a39, #272929 38%, #222323);
+    border: 1px solid #494a46;
+    box-shadow: inset 0 1px #ffffff14, 0 25px 55px #0007;
+    padding: clamp(10px, 2.8vw, 24px);
+}
+.panel {
+    background: radial-gradient(ellipse at 50% 75%, #221b18, #101111 74%);
+    border: 1px solid #161616;
+    box-shadow: inset 0 3px 20px #000a, 0 1px #ffffff10;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: clamp(12px, 3vw, 30px) 2%;
+}
+.clock { display: block; width: 100%; height: auto; overflow: visible; }
+.inactive { fill: none; stroke: #8e8477; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; opacity: .14; }
+.active { fill: none; stroke: #ffb064; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: url(#glow); opacity: 0; }
+.active use { transition: opacity 100ms linear; }
+.colon-light { opacity: 0; transition: opacity 100ms linear; filter: url(#glow); }
+.instrument-foot { display: flex; align-items: center; justify-content: space-between; padding: 17px 7px 1px; gap: 12px; }
+.model { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 14px; letter-spacing: .1em; color: #ceccc4; }
+.caption { color: #999993; font-family: ui-monospace, Consolas, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.status { margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.status div { padding: 19px 14px; border-left: 1px solid var(--line); min-width: 0; }
+.status div:first-child { padding-left: 0; border-left: none; }
+.status dt { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.status dd { margin: 0; font-size: 15px; font-weight: 540; overflow-wrap: anywhere; }
+.brightness-row { display: flex; align-items: center; gap: 10px; }
+meter { flex: 1 1 58px; max-width: 115px; height: 8px; border: 0; background: #303334; border-radius: 3px; appearance: none; }
+meter::-webkit-meter-bar { background: #303334; border: 0; }
+meter::-webkit-meter-optimum-value { background: #efb16c; }
+meter::-moz-meter-bar { background: #efb16c; }
+.notice { color: var(--muted); min-height: 1.5em; margin: 16px 0 0; font-size: 13px; }
+details { margin-top: 16px; }
+.usage { overflow-x: auto; }
+table { width:100%; border-collapse:collapse; text-align:right; font-size:13px; font-variant-numeric:tabular-nums; }
+th,td { border-bottom:1px solid var(--line); padding:7px 4px; }
+th { color:var(--orange); font-weight:500; }
+caption { text-align:left; margin-bottom:12px; color:var(--muted); }
+summary { color: var(--orange); font-size: 14px; cursor: pointer; }
+#diagnostics { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 20px; }
+#diagnostics dt { font-size: 12px; color: var(--muted); }
+#diagnostics dd { margin: 4px 0; font-size: 15px; }
+.demo-controls { margin-top: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.demo-controls[hidden] { display: none; }
+.demo-label { color: var(--orange); font-size: 12px; margin-right: 5px; }
+button {
+    background: #222426; color: var(--ink); border: 1px solid #494b4a; padding: 9px 13px;
+    border-radius: 5px; font: inherit; font-size: 13px; cursor: pointer;
+}
+button[aria-pressed="true"] { border-color: #b57c50; color: var(--orange); background: #3a2a20; }
+button:focus-visible { outline: 2px solid #f0ad72; outline-offset: 3px; }
+button:hover { border-color: #a6a39c; }
+.sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media (max-width: 560px) {
+    main { padding-top: 28px; }
+    header { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 20px; }
+    .instrument { border-radius: 15px; }
+    .panel { border-radius: 8px; }
+    .status { margin-top: 22px; }
+    .status div { padding: 14px 8px; }
+    .status dd { font-size: 13px; }
+    .caption { font-size: 9px; }
+    .brightness-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+    meter { flex: initial; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .active use, .colon-light { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Hlavní navigace">
+    <a href="index.html" aria-current="page">Hodiny</a>
+    <a href="settings.html">Nastavení</a>
+    <a href="about.html">O projektu</a>
+</nav>
+<header>
+    <div>
+        <p class="eyebrow">HARDWARE / IN-12</p>
+        <h1>Digitronové hodiny</h1>
+    </div>
+    <p class="connection" id="connection"><span class="indicator" aria-hidden="true"></span><span id="connection-text">Čekám na hodiny</span></p>
+</header>
+<section class="instrument" aria-label="Displej hodin">
+    <div class="panel">
+        <svg id="clock" class="clock" viewBox="0 0 840 270" role="img" aria-labelledby="visual-description" xmlns="http://www.w3.org/2000/svg">
+            <title id="visual-description">Čas zatím není známý</title>
+            <defs>
+                <!-- Wire-shaped cathodes, including the rotated 2 used for 5. -->
+                <path id="d0" d="M92 59C63 59 51 84 51 121V148C51 184 65 205 92 205S133 184 133 148V121C133 84 120 59 92 59Z"/>
+                <path id="d1" d="M65 91 93 60V204"/>
+                <path id="d2" d="M52 93C54 70 70 59 92 59C119 59 133 73 133 96C133 120 111 135 89 153C66 171 53 187 53 204H134"/>
+                <path id="d3" d="M54 77C63 65 76 59 93 59C118 59 132 73 132 93S117 130 94 130H78M94 130C119 130 134 144 134 168C134 192 117 205 92 205C73 205 60 198 52 185"/>
+                <path id="d4" d="M114 204V59L48 159H139"/>
+                <g id="d5"><use href="#d2" transform="translate(0 264) scale(1 -1)"/></g>
+                <path id="d6" d="M129 75C119 64 108 59 93 59C65 59 51 85 51 128V156C51 186 66 205 92 205C117 205 134 188 134 164C134 138 118 121 94 121C75 121 61 131 52 145"/>
+                <path id="d7" d="M51 60H135L77 204"/>
+                <path id="d8" d="M92 59C66 59 52 75 52 95C52 118 72 129 92 136C116 144 135 157 135 178C135 195 118 205 92 205C66 205 49 194 49 177C49 156 68 144 92 136C112 128 132 118 132 95C132 75 118 59 92 59Z"/>
+                <path id="d9" d="M55 189C62 199 75 205 91 205C120 205 134 181 134 137V109C134 79 120 59 93 59C68 59 51 77 51 101C51 127 67 143 91 143C110 143 124 134 133 119"/>
+                <radialGradient id="glass" cx=".5" cy=".35" r=".75">
+                    <stop stop-color="#292e2c"/><stop offset=".62" stop-color="#171c1b"/><stop offset=".88" stop-color="#0d1110"/><stop offset="1" stop-color="#52524a"/>
+                </radialGradient>
+                <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#a7a79b"/><stop offset=".17" stop-color="#5a5a51"/><stop offset=".37" stop-color="#1b1b19"/><stop offset=".65" stop-color="#262826"/><stop offset=".86" stop-color="#72716a"/><stop offset="1" stop-color="#292c29"/>
+                </linearGradient>
+                <linearGradient id="rim" x1="0" y1="0" x2=".85" y2="1">
+                    <stop stop-color="#b9bcab" stop-opacity=".85"/><stop offset=".2" stop-color="#c5cfc4" stop-opacity=".24"/><stop offset=".52" stop-color="#090e0d" stop-opacity=".8"/><stop offset=".85" stop-color="#b4b1a3" stop-opacity=".3"/><stop offset="1" stop-color="#080c0a"/>
+                </linearGradient>
+                <linearGradient id="shine" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#e0e6dc" stop-opacity=".32"/><stop offset=".3" stop-color="#c4d2cb" stop-opacity=".02"/><stop offset=".56" stop-color="#eef6ee" stop-opacity="0"/><stop offset="1" stop-color="#a6b0a7" stop-opacity=".16"/>
+                </linearGradient>
+                <pattern id="mesh" patternUnits="userSpaceOnUse" width="7" height="6">
+                    <path fill="#585d56" fill-opacity=".29" fill-rule="evenodd" d="M0 0h7v6H0ZM1.6 0.9 5.4 0.9 6.45 3 5.4 5.1 1.6 5.1.55 3Z"/>
+                    <path d="M1.6.9H5.4L6.45 3" fill="none" stroke="#91968c" stroke-opacity=".15" stroke-width=".6"/>
+                </pattern>
+                <radialGradient id="warm" cx=".5" cy=".65" r=".65">
+                    <stop stop-color="#b54310" stop-opacity=".18"/><stop offset="1" stop-color="#b54310" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="glow" x="-.55" y="-.45" width="2.1" height="1.9" color-interpolation-filters="sRGB">
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="broad"/>
+                    <feFlood flood-color="#e5490a" flood-opacity=".95"/><feComposite in2="broad" operator="in" result="warmglow"/>
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="2.3" result="narrow"/>
+                    <feFlood flood-color="#ff670e" flood-opacity="1"/><feComposite in2="narrow" operator="in" result="hotglow"/>
+                    <feMerge><feMergeNode in="warmglow"/><feMergeNode in="hotglow"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <g id="tube-base">
+                    <ellipse cx="92" cy="248" rx="89" ry="15" fill="#060605" opacity=".8"/>
+                    <rect x="3" y="9" width="178" height="246" rx="81" fill="url(#metal)" stroke="#171918" stroke-width="2"/>
+                    <rect x="10" y="12" width="164" height="235" rx="76" fill="url(#glass)" stroke="url(#rim)" stroke-width="4"/>
+                    <rect x="19" y="23" width="146" height="217" rx="65" fill="#111615" fill-opacity=".72"/>
+                    <rect x="23" y="29" width="138" height="205" rx="60" fill="url(#mesh)"/>
+                    <ellipse cx="92" cy="218" rx="57" ry="14" fill="#303530" opacity=".78"/>
+                    <path d="M47 219 57 202M138 219 128 202M69 228V210M115 228V210" stroke="#76766a" stroke-width="1.5" opacity=".75"/>
+                    <g class="inactive">
+                        <use href="#d0"/><use href="#d1"/><use href="#d2" x="-4"/><use href="#d3" x="3"/><use href="#d4"/><use href="#d5" x="-2"/><use href="#d6" x="2"/><use href="#d7"/><use href="#d8" x="-2"/><use href="#d9"/>
+                    </g>
+                </g>
+                <g id="tube-shine" pointer-events="none">
+                    <rect x="13" y="15" width="158" height="232" rx="73" fill="url(#shine)"/>
+                    <path d="M29 77Q35 38 63 28Q76 22 89 22" fill="none" stroke="#e1e9e1" stroke-width="3" stroke-linecap="round" opacity=".32"/>
+                    <path d="M30 88Q27 120 28 142M151 172Q147 209 128 224" stroke="#c3ccc4" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".14"/>
+                    <path d="M70 239Q91 245 115 236" fill="none" stroke="#7f8379" stroke-width="1.2" opacity=".36"/>
+                </g>
+            </defs>
+            <g id="tubes"></g>
+            <g transform="translate(420 0)">
+                <g fill="#282b24" stroke="url(#metal)" stroke-width="2">
+                    <circle cy="101" r="13"/><circle cy="166" r="13"/>
+                </g>
+                <g fill="#65432c" stroke="#998461" stroke-width=".8" opacity=".65">
+                    <circle cy="101" r="6"/><circle cy="166" r="6"/>
+                </g>
+                <g class="colon-light" id="colon" fill="#ffb466">
+                    <circle cy="101" r="5.6"/><circle cy="166" r="5.6"/>
+                </g>
+            </g>
+        </svg>
+    </div>
+    <div class="instrument-foot">
+        <span class="model">ИН-12</span>
+        <span class="caption">4 × digitron · 2 × doutnavka</span>
+    </div>
+</section>
+<dl class="status">
+    <div><dt>Zdroj času</dt><dd id="source">—</dd></div>
+    <div><dt>Režim displeje</dt><dd id="mode">—</dd></div>
+    <div><dt>Jas</dt><dd class="brightness-row"><span id="brightness">—</span><meter id="meter" min="0" max="10" value="0" aria-label="Jas displeje"></meter></dd></div>
+</dl>
+<p class="notice" id="notice" role="status">Čekám na první platnou odpověď hodin…</p>
+<div class="demo-controls" id="demo-controls" hidden>
+    <span class="demo-label">Místní ukázka</span>
+    <button type="button" data-demo="clock" aria-pressed="true">Čas</button>
+    <button type="button" data-demo="digits" aria-pressed="false">Číslice 0–9</button>
+    <button type="button" data-demo="service" aria-pressed="false">Servis katod</button>
+</div>
+<details id="debug" hidden>
+    <summary>Diagnostika desky</summary>
+    <dl id="diagnostics"></dl>
+    <div class="usage"><table>
+        <caption>Odhad doby svitu od startu v sekundách · pozice zleva</caption>
+        <thead><tr><th>Číslice</th><th>1.</th><th>2.</th><th>3.</th><th>4.</th></tr></thead>
+        <tbody id="counts"></tbody>
+    </table></div>
+</details>
+<noscript><p class="notice">Pro zobrazení stavu je potřeba povolit JavaScript.</p></noscript>
+</main>
+<script>
+"use strict";
+const ns = "http://www.w3.org/2000/svg";
+const id = name => document.getElementById(name);
+const positions = [8, 205, 451, 648];
+const tubes = positions.map(x => {
+    const tube = document.createElementNS(ns, "g");
+    tube.setAttribute("transform", "translate(" + x + " 0)");
+    tube.innerHTML = '<use href="#tube-base"/><ellipse cx="92" cy="143" rx="65" ry="91" fill="url(#warm)" opacity="0"/><g class="active"><use href="#d0"/><use href="#d0"/></g><use href="#tube-shine"/>';
+    id("tubes").append(tube);
+    const group = tube.querySelector(".active");
+    return {group, previous: group.firstElementChild, current: group.lastElementChild, warmth: tube.querySelector("ellipse")};
+});
+const field = ["digits", "previous"];
+const sources = {RTC: "RTC · DS3231M", NTP: "NTP", manual: "Ruční nastavení", MANUAL: "Ruční nastavení", DEMO: "Tento prohlížeč", unknown: "Neznámý", none: "Neznámý"};
+const demo = location.protocol === "file:" || new URLSearchParams(location.search).has("demo");
+if (demo && location.protocol !== "file:") {
+    for (const link of document.querySelectorAll("nav a")) link.href += "?demo";
+}
+
+function readState(value) {
+    if (!value || typeof value !== "object") throw new Error("Chybí stav");
+    for (const key of field) {
+        if (!Array.isArray(value[key]) || value[key].length !== 4 ||
+                !value[key].every(n => Number.isInteger(n) && n >= -1 && n <= 9)) throw new Error("Neplatná číslice");
+    }
+    if (!Array.isArray(value.blend) || value.blend.length !== 4 ||
+            !value.blend.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) throw new Error("Neplatný přechod");
+    if (typeof value.colon !== "boolean" || typeof value.service !== "boolean" || typeof value.valid !== "boolean" ||
+            typeof value.source !== "string" || value.source.length > 32 ||
+            !Number.isInteger(value.brightness) || value.brightness < 0 || value.brightness > 10) throw new Error("Neplatný stav");
+    return value;
+}
+function setConnection(state, message) {
+    id("connection").dataset.state = state;
+    id("connection-text").textContent = message;
+}
+function setCathode(element, number, weight) {
+    element.setAttribute("href", "#d" + (number < 0 ? 0 : number));
+    element.style.opacity = number < 0 ? 0 : weight;
+}
+function render(value) {
+    const visible = value.valid && !value.pairing && value.brightness > 0;
+    // A soft floor helps the smallest nonzero duty remain legible on a monitor.
+    const light = visible ? Math.pow(value.brightness / 10, .45) : 0;
+    for (let i = 0; i < 4; i++) {
+        const {group, previous, current, warmth} = tubes[i];
+        const same = value.previous[i] === value.digits[i];
+        const oldWeight = same ? 0 : 1 - value.blend[i];
+        const newWeight = same ? 1 : value.blend[i];
+        setCathode(previous, value.previous[i], oldWeight);
+        setCathode(current, value.digits[i], newWeight);
+        group.style.opacity = light;
+        warmth.style.opacity = light * Math.max(value.previous[i] >= 0 ? oldWeight : 0, value.digits[i] >= 0 ? newWeight : 0);
+    }
+    id("colon").style.opacity = light * Number(value.colon);
+    id("source").textContent = value.valid ? (Object.hasOwn(sources, value.source) ? sources[value.source] : value.source || "Neznámý") : "—";
+    id("mode").textContent = value.pairing ? "Párování" : !value.valid ? "Čas neplatný" : value.service ? "Servis katod" : value.brightness === 0 ? "Zhasnuto" : "Hodiny";
+    id("brightness").textContent = value.valid ? value.brightness + " / 10" : "—";
+    id("meter").value = value.valid ? value.brightness : 0;
+    const displayed = value.digits.map(n => n < 0 ? "–" : n);
+    id("visual-description").textContent = value.pairing ? "Párování, kód je na fyzických hodinách" : visible
+        ? (value.service ? "Servis katod, " : "") + displayed.slice(0, 2).join("") + (value.colon ? ":" : " ") + displayed.slice(2).join("")
+        : value.valid ? "Displej zhasnutý" : "Čas neplatný";
+}
+function unavailable(error) {
+    render({valid:false, service:false, digits:[-1,-1,-1,-1],previous:[-1,-1,-1,-1], blend:[1,1,1,1],colon:false,brightness:0,source:""});
+    id("mode").textContent = "—";
+    id("visual-description").textContent = "Data hodin nedostupná";
+    setConnection("error", "Bez spojení");
+    id("notice").textContent = "Stav hodin " + (error ? "se nepodařilo načíst. " : "není dostupný. ") + "Připojení zkouším znovu.";
+}
+let pending = false;
+async function poll() {
+    if (pending) return;
+    pending = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2000);
+    try {
+        const response = await fetch("/api/display", {cache:"no-store", signal:controller.signal});
+        if (!response.ok) throw new Error(String(response.status));
+        const value = readState(await response.json());
+        render(value);
+        setConnection("ok", "Připojeno");
+        id("notice").textContent = value.pairing ? "Párovací kód přečtěte přímo na fyzických hodinách." : value.valid ? "" : "Hodiny hlásí neplatný čas.";
+    } catch (error) {
+        unavailable(error);
+    } finally {
+        clearTimeout(timeout);
+        pending = false;
+    }
+}
+
+if (demo) {
+    setConnection("demo", "Ukázka");
+    id("demo-controls").hidden = false;
+    id("notice").textContent = "Simulace v prohlížeči. Údaje z fyzických hodin se nenačítají.";
+    let demoMode = "clock", start = performance.now(), before = null, target = null, changed = 0;
+    function drawDemo() {
+        const now = new Date();
+        const tick = performance.now();
+        const elapsed = tick - start;
+        let digits, colon = true, service = false;
+        if (demoMode === "clock") {
+            digits = (String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0")).split("").map(Number);
+            colon = now.getSeconds() % 2 === 0;
+        } else if (demoMode === "digits") {
+            const n = Math.floor(elapsed / 1200) % 10;
+            digits = [0, 1, 2, 3].map(i => (n + i) % 10);
+        } else {
+            const n = Math.floor(elapsed / 400);
+            digits = [-1,-1,-1,-1];
+            digits[3 - Math.floor(n / 10) % 4] = n % 10;
+            colon = false;
+            service = true;
+        }
+        if (!target || target.some((n, i) => n !== digits[i])) {
+            before = target || digits;
+            target = digits;
+            changed = tick;
+        }
+        const blend = digits.map((number, i) => service || before[i] === number ? 1 : Math.min(1, (tick - changed) / 630));
+        render({digits, previous:before, blend, colon, brightness:7, service, source:"DEMO", valid:true});
+    }
+    for (const button of document.querySelectorAll("[data-demo]")) {
+        button.addEventListener("click", () => {
+            demoMode = button.dataset.demo;
+            start = performance.now();
+            target = null;
+            for (const choice of document.querySelectorAll("[data-demo]")) choice.setAttribute("aria-pressed", String(choice === button));
+            drawDemo();
+        });
+    }
+    drawDemo();
+    setInterval(drawDemo, 80);
+} else {
+    id("debug").hidden = false;
+    async function diagnostics() {
+        if (!id("debug").open || document.hidden) return;
+        const dl = id("diagnostics");
+        try {
+            const response = await fetch("/debug",{cache:"no-store",signal:AbortSignal.timeout(3000)});
+            if (!response.ok) throw new Error();
+            const d = await response.json();
+            const storageLabel={flash:"Trvale · flash",ram:"Dočasně · RAM",blocked:"Zablokováno"};
+            const slotLabels={blank:"volný",ownedBlank:"připravený",ownInterrupted:"nedopsaný",committed:"uložený",
+                foreign:"cizí",future:"novější verze",ambiguous:"nejistý",ioError:"chyba čtení",unchecked:"neověřený"};
+            const banks=(title,key)=>{
+                const slots=d[key+"Slots"], bank=d[key+"Bank"];
+                if(!Array.isArray(slots)||![2,4].includes(slots.length))return [];
+                const describe=(v)=>Object.hasOwn(slotLabels,v)?slotLabels[v]:"?";
+                if(slots.length===2){
+                    const selected=Number.isInteger(bank)&&bank>=0&&bank<=64?"banka "+bank:"bez výběru";
+                    return [[title+" · "+selected,d[key+"Geometry"]===false?"Neplatné rozložení flash":
+                        slots.map(describe).join(" / ")], [title+" · volné dvojice",d[key+"Free"]]];
+                }
+                return [0,1].map(i=>[title+" · banka "+i+(bank===i?" (vybrána)":""),
+                    d[key+"Geometry"]===false?"Neplatné rozložení flash":slots.slice(i*2,i*2+2).map(describe).join(" / ")]);
+            };
+            const rtcResults={ok:"V pořádku",ioError:"Chyba I²C",oscillatorStopped:"Výpadek oscilátoru (OSF)",
+                badRegisters:"Neplatný kalendář",notRead:"Zatím nečteno"};
+            const rtcBasisLabel={unknown:"Neověřený",local:"Místní čas (SV1.2)",utc:"UTC"};
+            const values = [
+                ["Firmware",d.build], ["Procesor","ESP8266"],
+                ["Doba běhu",Math.floor(d.uptimeMs / 60000)+" min"],
+                ["Volná paměť",Math.round(d.heap / 1024)+" KiB"],
+                ["Flash",d.flashBytes / 1048576+" MiB"], ["Wi-Fi", d.rssi+" dBm"],
+                ["Důvod resetu", "Kód "+d.reset], ["Základ RTC",Object.hasOwn(rtcBasisLabel,d.rtcBasis)?rtcBasisLabel[d.rtcBasis]:"Neznámý"],
+                ["Čtení registrů RTC",typeof d.rtcValid==="boolean"?(d.rtcValid?"Platné":"Neplatné"):"Nedostupné"],
+                ...(d.rtcRead?[["Výsledek RTC",Object.hasOwn(rtcResults,d.rtcRead)?rtcResults[d.rtcRead]:"Neznámý"],
+                    ["I²C · kalendář / stav",d.rtcCalendarBus+" / "+d.rtcStatusBus]]:[]),
+                ...(d.rtcAutoInit?[["Inicializace RTC z NTP",({ok:"Ověřeno",noOsf:"Není potřeba",
+                    waitingForBoot:"Čeká na potvrzení startu",waitingForNtp:"Čeká na čas",pending:"Nutná kontrola"})[d.rtcAutoInit]||d.rtcAutoInit]]:[]),
+                ...banks("Hodiny","clock"),...banks("Budíky","alert"),
+                ["Úložiště nastavení",Object.hasOwn(storageLabel,d.storage)?storageLabel[d.storage]:"Neznámé"],
+                ["Úložiště budíků",Object.hasOwn(storageLabel,d.alertStorage)?storageLabel[d.alertStorage]:"Neznámé"],
+                ["NTP",d.ntpPending?"Čeká na odpověď":d.ntpSynced?"Synchronizováno":d.ntpEnabled?"Bez vzorku":"Vypnuto"],
+                ["Stáří času z NTP", d.ntpSynced ? d.ntpAgeSec+" s" : "—"],
+                ["Zvuk · odesláno / odpovědi", d.audioEnabled?d.audioFrames+" / "+d.audioReplies:"Vypnuto"],
+                ["Chyby zvuku",d.audioEnabled?String(d.audioFailures):"—"],
+                ["WS2812 · odeslané rámce",d.ledEnabled?String(d.ledFrames):"Vypnuto"],
+                ["Události budíků", Number.isInteger(d.alarmEvents)?String(d.alarmEvents):"—"],
+                ["Časové signály", Number.isInteger(d.signalEvents)?String(d.signalEvents):"—"],
+                ["Odezva NTP", d.ntpSynced ? d.ntpRttMs+" ms" : "—"],
+                ["Chyby čtení", d.readFailures], ["Fotoodpor",d.adc+" / 1023"],
+                ["Obsluha displeje",d.display?"Běží":"Zastavena"], ["Aktualizace",d.ota==="local"?"Místní":d.ota==="off"?"Vypnuto":d.ota]
+            ];
+            dl.replaceChildren(...values.map(([label,value]) => {
+                const div = document.createElement("div");
+                const term = document.createElement("dt"), detail = document.createElement("dd");
+                term.textContent = label;
+                detail.textContent = value;
+                div.append(term,detail);
+                return div;
+            }));
+        } catch { dl.textContent = "Diagnostika není dostupná."; }
+        const counts = id("counts");
+        try {
+            const response = await fetch("/api/cathodes",{cache:"no-store",signal:AbortSignal.timeout(1700)});
+            if (!response.ok) throw new Error();
+            const durations = await response.json();
+            if (!Array.isArray(durations) || durations.length!==40 ||
+                !durations.every(x=>Number.isSafeInteger(x) && x>=0)) throw new Error();
+            counts.replaceChildren(...Array.from({length:10},(_,i) => {
+                const row = document.createElement("tr");
+                for (const n of [i,durations[i],durations[i+10],durations[i+20],durations[i+30]]) {
+                    const cell = document.createElement(row.children.length ? "td" : "th");
+                    cell.textContent = n;
+                    row.append(cell);
+                }
+                return row;
+            }));
+        } catch { counts.replaceChildren(); }
+    }
+    id("debug").addEventListener("toggle",diagnostics);
+    setInterval(diagnostics,5000);
+    poll();
+    setInterval(poll, 500);
+}
+</script>
+</body>
+</html>

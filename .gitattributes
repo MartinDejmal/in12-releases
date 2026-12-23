@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+web/settings.html -text whitespace=cr-at-eol
+web/about.html -text whitespace=cr-at-eol

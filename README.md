@@ -6,6 +6,10 @@ Pro čtyřmístné hodiny IN-12 HV1.0 s ESP8266, 4 MiB flash, základním profil
 
 **Původní SV1.0 a SV1.2 vyžadují zvláštní přechod. Tento BIN na ně nenahrávejte.** Balíček nepoužívejte ani pro jiné desky, varianty s LittleFS nebo s volitelnými periferiemi.
 
+## Začínáte se SV1.2?
+
+Otevřete [návod na přechod ze SV1.2](docs/upgrade-sv12.md). Nejprve si zazálohujete hodiny. Potom z vlastního původního ZIPu SV1.2 a zdrojů 2.0.2 připravíte zkušební obraz se zálohou původního firmwaru. Teprve po potvrzení startu a kontrole nastavení použijete standardní 2.0.2. Verzi 2.0.1 můžete přeskočit.
+
 ## Aktualizace
 
 1. Připravte stabilní napájení, zálohu nastavení a důvěryhodnou místní síť. Při neúspěšném startu může být nutný servis. Standardní verze nemá automatický návrat na SV1.2.
@@ -19,6 +23,10 @@ Pro čtyřmístné hodiny IN-12 HV1.0 s ESP8266, 4 MiB flash, základním profil
 
 Pokud displej selže před první zálohou nebo je vyhrazený sektor obsazený, nemusí být záchrana přes Wi-Fi dostupná. Žádné univerzální heslo neexistuje. Do veřejných hlášení neposílejte zálohy, hesla ani párovací kódy.
 
-## Distribuce
+## Zdrojové soubory
 
-Stahujte přílohy v Releases. Automatický archiv zdrojů tohoto repozitáře obsahuje pouze dokumentaci. Balík Relink obsahuje licenční informace, zdroje knihoven a objektové soubory pro opětovné sestavení s jádrem ESP8266 Arduino 3.1.2.
+[Zdrojový ZIP 2.0.2](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.2/IN12-Source-2.0.2.zip) · [Jak sestavit firmware a spustit testy](docs/build.md)
+
+Zdrojové soubory firmwaru a webu najdete v [src](src/), [include](include/) a [web](web/). [boot](boot/) obsahuje zkušební zavaděč, [tools](tools/) oba průvodce a pomocné nástroje, [tests](tests/) testy a simulace.
+
+Pro vydání 2.0.2 použijte přílohu **IN12-Source-2.0.2.zip** nebo tag `source-v2.0.2`. Původní automatický archiv *Source code* u tagu `v2.0.2` obsahuje jen tehdejší dokumentaci. Balík Relink obsahuje také licenční informace a zdroje knihoven.
