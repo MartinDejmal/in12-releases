@@ -36,10 +36,10 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     <a href="about.html" aria-current="page">O projektu</a>
 </nav>
 <header><div><p class="eyebrow">HARDWARE / IN-12</p><h1>O projektu</h1></div>
-<p class="connection" id="connection"><span class="indicator" aria-hidden="true"></span><span id="connection-text">Firmware 2.0.2</span></p></header>
+<p class="connection" id="connection"><span class="indicator" aria-hidden="true"></span><span id="connection-text">Firmware 2.0.3</span></p></header>
 <section class="edition">
     <div class="emblem" aria-hidden="true">ИН-12</div>
-    <div><h2>Digitronové hodiny 2.0.2</h2><p>Založeno na firmwaru od RetroModding a rekonstruováno pro původní elektroniku hodin IN-12.</p>
+    <div><h2>Digitronové hodiny 2.0.3</h2><p>Založeno na firmwaru od RetroModding a rekonstruováno pro původní elektroniku hodin IN-12.</p>
     <p class="muted">Vlastní vývoj přináší lokální webové rozhraní, čitelnou diagnostiku a práci s časem bez závislosti na cloudové službě.</p></div>
 </section>
 <section class="section">
@@ -53,7 +53,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 </section>
 <section class="section">
     <h2>Aktualizace firmwaru</h2>
-    <p class="muted">V <a href="settings.html#firmware-config">nastavení</a> můžete nahrát místní soubor nebo dočasně povolit ArduinoOTA. Centrální aktualizace přes ota.myslenka.net zatím nejsou aktivní.</p>
+    <p class="muted">V <a href="settings.html#firmware-config">nastavení</a> můžete nahrát místní soubor nebo dočasně povolit ArduinoOTA.</p>
 </section>
 <section class="section">
     <h2>Grafické zobrazení</h2>
@@ -65,7 +65,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 const demo = location.protocol === "file:" || new URLSearchParams(location.search).has("demo");
 if (demo) {
     document.getElementById("connection").dataset.state = "demo";
-    document.getElementById("connection-text").textContent = "Ukázka · Firmware 2.0.2";
+    document.getElementById("connection-text").textContent = "Ukázka · Firmware 2.0.3";
     if(location.protocol !== "file:") for(const link of document.querySelectorAll("nav a")) link.href += "?demo";
 }
 </script>

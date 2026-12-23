@@ -516,7 +516,7 @@ void routes() {
         };
 #endif
         const int n = snprintf(json,sizeof(json),
-            R"({"build":"2.0.2","bootId":"%s","imageSha256":"%s","uptimeMs":%lu,"heap":%lu,"flashBytes":%lu,"reset":%u,)"
+            R"({"build":"2.0.3","bootId":"%s","imageSha256":"%s","uptimeMs":%lu,"heap":%lu,"flashBytes":%lu,"reset":%u,)"
             R"("storage":"%s","alertStorage":"%s","rtcEvidence":"%s",)"
             R"("clockLoad":"%s","alertLoad":"%s","rtcAutoInit":"%s",)"
             R"("rtcRead":"%s","rtcCalendarBus":"%s","rtcStatusBus":"%s","rtcEndCodes":[%d,%d],"rtcBytes":[%u,%u],"rtcOsf":%s,)"

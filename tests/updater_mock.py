@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as folder, http.server.HTTPServer(("127.0.0.1
     source = source.replace('"http://"+ip',f'"http://127.0.0.1:{server.server_port}"')
     source = source.replace("Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)",'"."')
     path = pathlib.Path(folder)
-    (path/"IN12-HV1.0-2.0.2.bin").write_bytes(image)
+    (path/"IN12-HV1.0-2.0.3.bin").write_bytes(image)
     (path/"mock.cs").write_text(source,encoding="utf-8-sig")
     subprocess.run([os.environ["WINDIR"]+r"\Microsoft.NET\Framework64\v4.0.30319\csc.exe","/nologo",
                     "/r:System.Web.Extensions.dll","/r:System.Windows.Forms.dll","mock.cs"],cwd=path,check=True)
@@ -51,8 +51,8 @@ with tempfile.TemporaryDirectory() as folder, http.server.HTTPServer(("127.0.0.1
         assert result.returncode == int(scenario in ("wrong","small")),result.stdout
         print(scenario,"OK")
     assert len(list(path.rglob("*.json")))==5
-    (path/"IN12-HV1.0-2.0.2.bin").write_bytes(image[:-1]+bytes([image[-1]^1]))
+    (path/"IN12-HV1.0-2.0.3.bin").write_bytes(image[:-1]+bytes([image[-1]^1]))
     bad = subprocess.run([path/"mock.exe"],cwd=path,input=b"192.168.1.1\n\n",capture_output=True,timeout=10)
-    assert bad.returncode==1 and b"2.0.2" in bad.stdout and not count
+    assert bad.returncode==1 and b"2.0.3" in bad.stdout and not count
     print("altered file OK")
     server.shutdown()

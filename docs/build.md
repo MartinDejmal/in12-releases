@@ -4,6 +4,10 @@
 
 Zdrojový tag `source-v2.0.2` a příloha **IN12-Source-2.0.2.zip** obsahují aplikaci ESP8266, web, zkušební zavaděč, Windows updater, průvodce, převodník a testy. Jde o výběr bez vývojové historie, místních záloh a původního firmware SV1.2. Starší automatický archiv GitHubu pro tag `v2.0.2` vznikl ještě před přidáním zdrojových souborů.
 
+## Výběr verze
+
+Příkazy a otisk níže platí pro zdrojový ZIP nebo tag `source-v2.0.2`. Větev main obsahuje vývojovou 2.0.3. Pro ni je referenční výsledek 448 512 B, SHA-256 `382104874800f7a2d9035fa532d6b321c21f0792f2533a5838516666bced6410`. Nástroje pro Windows ve větvi main ověřují tento vývojový otisk.
+
 ## Běžný firmware
 
 Referenční sestavení vzniklo ve Windows s PlatformIO Core 6.2.0.post1 (Python 3.11.7), platformou espressif8266 4.2.1 a Arduino Core 3.1.2. Z kořene projektu spusťte v PowerShellu 7 následující příkazy. Pokud není pio na PATH, použijte `& "$HOME/.platformio/penv/Scripts/pio.exe"` místo `pio`.

@@ -509,7 +509,7 @@ def observe(device, digest, *, timeout=1370):
             body, profile = device.get("debug")
             if profile == PROFILE:
                 state = json.loads(body)
-                if (not isinstance(state, dict) or state.get("build") not in ("2.0-lab", "2.0.1", "2.0.2") or state.get("imageSha256") != digest or
+                if (not isinstance(state, dict) or state.get("build") not in ("2.0-lab", "2.0.1", "2.0.2", "2.0.3") or state.get("imageSha256") != digest or
                         type(state.get("trialConfirmed")) is not bool):
                     return "mismatch"
                 seen_trial = True

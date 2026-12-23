@@ -9,11 +9,11 @@ static constexpr char uuidA[] = "712892b1-ec8a-4ec8-b5f8-03c9c49b163a";
 static constexpr char uuidB[] = "fe1d3d05-4763-4d68-ac67-b275fb5a623f";
 static constexpr char uuidC[] = "4ee9dd76-b7df-4c58-bdf0-75e685d18772";
 static constexpr char uuidD[] = "99a42a73-22ef-4b40-aac9-a2bb80bc33b6";
-static constexpr char validUrl[] = "https://ota.myslenka.net/api/v1/releases/99a42a73-22ef-4b40-aac9-a2bb80bc33b6/firmware";
+static constexpr char validUrl[] = "https://updates.example/api/v1/releases/99a42a73-22ef-4b40-aac9-a2bb80bc33b6/firmware";
 
 int main() {
     const OtaCompatibility compatibility{"nixie-in12","hv1.0","esp8266","test-layout","test-signing"};
-    OtaCheckRequest r{OtaMode::off,true,10000,uuidA,{42,"2.0.0",hashA},compatibility,1048576};
+    OtaCheckRequest r{OtaMode::off,true,10000,uuidA,{42,"2.0.0",hashA},compatibility,1048576,"updates.example"};
     OtaManifest offer{uuidB,uuidC,uuidD,{43,"2.0.1",hashB},compatibility,1048576,validUrl,10600};
     OtaCheckResponse response{OtaTransport::ok,200,0,true,uuidA,10000,"no_assignment",nullptr};
     const auto status = [&](){ return evaluateOtaCheck(r,response).status; };
@@ -88,13 +88,18 @@ int main() {
     offer.expiresUtc = 10000;
     assert(status() == S::expired);
     offer.expiresUtc = 10600;
-    offer.url = "https://ota.myslenka.net.evil.example/api/v1/releases/99a42a73-22ef-4b40-aac9-a2bb80bc33b6/firmware";
+    offer.url = "https://updates.example.evil.example/api/v1/releases/99a42a73-22ef-4b40-aac9-a2bb80bc33b6/firmware";
     assert(status() == S::untrustedUrl);
-    offer.url = "https://ota.myslenka.net/api/v1/releases/99a42a73-22ef-4b40-aac9-a2bb80bc33b6/firmware?attempt_id=x";
+    offer.url = "https://updates.example/api/v1/releases/99a42a73-22ef-4b40-aac9-a2bb80bc33b6/firmware?attempt_id=x";
     assert(status() == S::untrustedUrl);
-    offer.url = "https://ota.myslenka.net/api/v1/releases/";
+    offer.url = "https://updates.example/api/v1/releases/";
     assert(status() == S::untrustedUrl);
     offer.url = validUrl;
+    r.trustedHost = nullptr;
+    assert(status() == S::untrustedUrl);
+    r.trustedHost = "other.example";
+    assert(status() == S::untrustedUrl);
+    r.trustedHost = "updates.example";
     offer.firmware.build = 42;
     assert(status() == S::downgrade);
     offer.firmware.sha256 = hashA;

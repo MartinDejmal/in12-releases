@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using Json = System.Collections.Generic.Dictionary<string,object>;
 
-[assembly:System.Reflection.AssemblyVersion("2.0.2.0")]
+[assembly:System.Reflection.AssemblyVersion("2.0.3.0")]
 class Updater {
     const string Lab="IN12-HV1.0-LOCAL-I1-LAB-4M1M", Trial="IN12-HV1.0-TRIAL-I2E-4M1M";
     static string origin, token, profile;
@@ -75,11 +75,11 @@ class Updater {
         Console.WriteLine("IN-12 HV1.0  •  "+d["build"]+"  •  "+profile);
         if(profile==Trial) Console.WriteLine("Instalací skončí automatický návrat na SV1.2.");
         byte[] image;
-        string bundled=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"IN12-HV1.0-2.0.2.bin");
+        string bundled=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"IN12-HV1.0-2.0.3.bin");
         if(File.Exists(bundled)) {
-            Check(new FileInfo(bundled).Length==448576,"Nesprávná délka přiloženého souboru.");
+            Check(new FileInfo(bundled).Length==448512,"Nesprávná délka přiloženého souboru.");
             image=File.ReadAllBytes(bundled);
-        } else using(var dlg=new OpenFileDialog{Title="Vyberte firmware IN-12 2.0.2",Filter="Firmware (*.bin)|*.bin"}) {
+        } else using(var dlg=new OpenFileDialog{Title="Vyberte firmware IN-12 2.0.3",Filter="Firmware (*.bin)|*.bin"}) {
             if(dlg.ShowDialog()!=DialogResult.OK) return;
             Check(new FileInfo(dlg.FileName).Length<=1044464,"Soubor je příliš velký.");
             image=File.ReadAllBytes(dlg.FileName);
@@ -87,7 +87,7 @@ class Updater {
         Validate(image);
         string sha=Hash(image);
         Console.WriteLine(image.Length+" B  •  SHA-256\n"+sha);
-        Check(sha=="c6f8189fa4cb5d2696d35664d92405148c157fc1771729606eddbc27a1fcaa2a","Soubor neodpovídá vydání IN-12 2.0.2.");
+        Check(sha=="382104874800f7a2d9035fa532d6b321c21f0792f2533a5838516666bced6410","Soubor neodpovídá vydání IN-12 2.0.3.");
         Check(sha!=(string)d["imageSha256"],"Tento obraz už běží.");
         if(Ask("Porovnejte otisk s důvěryhodným zdrojem. Pro párování napište ANO:")!="ANO") return;
         Check((bool)Call("api/pair/open","")["ok"],"Párování není dostupné.");
@@ -129,7 +129,7 @@ class Updater {
     }
     [STAThread] static int Main() {
         Console.OutputEncoding=new UTF8Encoding(false);
-        Console.WriteLine("IN-12   /   Místní aktualizace 2.0.2\nPouze důvěryhodná domácí síť a ověřený soubor BIN.");
+        Console.WriteLine("IN-12   /   Místní aktualizace 2.0.3\nPouze důvěryhodná domácí síť a ověřený soubor BIN.");
         try { Run(); return 0; }
         catch(Exception ex) {
             Console.WriteLine(ex.Message);

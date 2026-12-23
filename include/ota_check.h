@@ -34,6 +34,8 @@ struct OtaCheckRequest {
     OtaFirmware running;
     OtaCompatibility compatibility;
     uint64_t otaSlotSize;
+    // Local configuration only. Never infer this value from the offer.
+    const char* trustedHost;
 };
 struct OtaManifest {
     const char* offerId;

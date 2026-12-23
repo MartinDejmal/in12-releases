@@ -12,9 +12,9 @@ Push-Location "$PSScriptRoot/.."
 try {
     & $pio run -e in12-lab -e in12-trial
     if ($LASTEXITCODE) { throw 'Sestavení firmware selhalo.' }
-    $expected='c6f8189fa4cb5d2696d35664d92405148c157fc1771729606eddbc27a1fcaa2a'
+    $expected='382104874800f7a2d9035fa532d6b321c21f0792f2533a5838516666bced6410'
     if ((Get-FileHash .pio/build/in12-lab/firmware.bin).Hash -ne $expected) {
-        throw 'Výsledek neodpovídá zveřejněnému BIN 2.0.2. Zkontrolujte verze nástrojů a konce řádků webu.'
+        throw 'Výsledek neodpovídá referenčnímu BIN 2.0.3. Zkontrolujte verze nástrojů a konce řádků webu.'
     }
     ./test.ps1
     py -B -X utf8 tools/prepare_local.py $zip

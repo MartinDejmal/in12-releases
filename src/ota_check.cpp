@@ -1,5 +1,6 @@
 #include "ota_check.h"
 #include <cstring>
+#include <initializer_list>
 
 namespace in12 {
 namespace {
@@ -42,12 +43,15 @@ bool firmwareValid(const OtaFirmware& f, bool requireVersion) {
     if (requireVersion && (!f.version || !*f.version)) return false;
     return !f.version || std::strlen(f.version) <= 64;
 }
-bool urlValid(const OtaManifest& manifest) {
-    static const char prefix[] = "https://ota.myslenka.net/api/v1/releases/";
-    constexpr unsigned prefixLength = sizeof(prefix)-1;
-    return manifest.url && !std::strncmp(manifest.url,prefix,prefixLength) &&
-           !std::strncmp(manifest.url+prefixLength,manifest.releaseId,36) &&
-           equal(manifest.url+prefixLength+36,"/firmware");
+bool urlValid(const OtaManifest& manifest, const char* host) {
+    if (!identifier(host) || !manifest.url) return false;
+    const char* cursor = manifest.url;
+    for (const char* part : {"https://", host, "/api/v1/releases/", manifest.releaseId}) {
+        const auto size = std::strlen(part);
+        if (std::strncmp(cursor,part,size)) return false;
+        cursor += size;
+    }
+    return equal(cursor,"/firmware");
 }
 OtaCheckStatus statusForDecision(const char* decision) {
     if (equal(decision,"no_assignment") || equal(decision,"assignment_cancelled")) return OtaCheckStatus::noAssignment;
@@ -98,7 +102,7 @@ OtaCheckResult evaluateOtaCheck(const OtaCheckRequest& r, const OtaCheckResponse
     if (offer.expiresUtc <= r.nowUtc || offer.expiresUtc <= response.serverUtc)
         return {OtaCheckStatus::expired,0};
     if (!compatibilityMatches(r.compatibility,offer.compatibility)) return {OtaCheckStatus::incompatible,0};
-    if (!urlValid(offer)) return {OtaCheckStatus::untrustedUrl,0};
+    if (!urlValid(offer,r.trustedHost)) return {OtaCheckStatus::untrustedUrl,0};
     if (equal(offer.firmware.sha256,r.running.sha256)) {
         return {offer.firmware.build == r.running.build ? OtaCheckStatus::alreadyRunning : OtaCheckStatus::malformedResponse,0};
     }
