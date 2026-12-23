@@ -6,7 +6,7 @@ Pro čtyřmístné hodiny IN-12 HV1.0 s ESP8266, 4 MiB flash, základním profil
 
 **Přechod z 2.0.2** – stáhněte [ZIP pro Windows](https://github.com/MartinDejmal/in12-releases/releases/download/v2.0.3/IN12-Update-Windows-2.0.3.zip), rozbalte ho celý a spusťte přiloženou aplikaci. Dosavadní rescue.json uschovejte. Po aktualizaci porovnejte údaje s novým exportem.
 
-Verze 2.0.3 prošla testy a simulací, fyzické ověření této verze zatím neproběhlo. [Zkouška záchranného režimu](docs/rescue-test.md) popisuje ověřený stav 2.0.2.
+Na jednom kusu HV1.0 byl [ověřen přechod z 2.0.2 na 2.0.3](docs/acceptance-203.md) včetně zachování nastavení, budíků a obou záchranných údajů. [Zkouška záchranného režimu](docs/rescue-test.md) popisuje ověřený stav 2.0.2.
 
 **Původní SV1.0 a SV1.2 vyžadují zvláštní přechod. Tento BIN na ně nenahrávejte.** Balíček nepoužívejte ani pro jiné desky, varianty s LittleFS nebo s volitelnými periferiemi.
 
